@@ -23,7 +23,7 @@
       --border: #334155;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -634,10 +634,11 @@
     <header>
       <div>
         <h1>RESTART SYSTEM</h1>
-        <div class="sub">Restart Outlet — palety, magazyn, sprzedaż, zwroty, koszty i finanse</div>
+        <div class="sub">Restart Outlet — chmura Supabase + pamięć lokalna</div>
       </div>
       <div class="header-right">
-        <span class="badge" id="statusBadge">Gotowe</span>
+        <span class="badge" id="statusBadge">Łączenie...</span>
+        <button class="btn btn-ghost btn-sm" id="syncNowBtn" type="button">Synchronizuj</button>
         <button class="btn btn-ghost btn-sm" id="lockBtn" type="button">Zablokuj</button>
       </div>
     </header>
@@ -1039,6 +1040,11 @@
   </div>
 
   <script>
+    const SUPABASE_URL = "https://csffsjceqyqsxtgmswoc.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_2PZ95I3uE0bHmZcZa50UAg_JnGKRwTF";
+    const SUPABASE_TABLE = "restart_system_store";
+    const CLOUD_ROW_ID = "main_state";
+
     const STORAGE_KEY = "restart_system_v2_data";
     const AUTH_KEY = "restart_system_v2_auth";
     const SESSION_KEY = "restart_system_v2_session";
@@ -1048,6 +1054,8 @@
     let currentPhotoData = "";
     let editPhotoData = "";
     let storageAvailable = false;
+    let cloudSyncTimer = null;
+    let isSyncingCloud = false;
 
     const todayStr = () => {
       const now = new Date();
@@ -1069,6 +1077,13 @@
       window.__toastTimer = setTimeout(() => {
         box.style.display = "none";
       }, 2500);
+    }
+
+    function setBadgeStatus(text, color) {
+      const badge = document.getElementById("statusBadge");
+      if (!badge) return;
+      badge.textContent = text;
+      badge.style.color = color || "var(--text)";
     }
 
     const parseNum = (val) => {
@@ -1098,10 +1113,128 @@
       products: [],
       soldLogs: [],
       returns: [],
-      expenses: []
+      expenses: [],
+      updatedAt: 0
     });
 
     let state = emptyData();
+
+    /* SUPABASE REST API */
+    function supaHeaders() {
+      return {
+        apikey: SUPABASE_KEY,
+        Authorization: "Bearer " + SUPABASE_KEY,
+        "Content-Type": "application/json",
+        Prefer: "return=representation,resolution=merge-duplicates"
+      };
+    }
+
+    async function pullFromCloud(showFeedback = false) {
+      if (isSyncingCloud) return;
+      isSyncingCloud = true;
+      setBadgeStatus("Pobieranie...", "var(--accent)");
+      try {
+        const url =
+          SUPABASE_URL +
+          "/rest/v1/" +
+          SUPABASE_TABLE +
+          "?id=eq." +
+          encodeURIComponent(CLOUD_ROW_ID) +
+          "&select=payload,updated_at";
+
+        const res = await fetch(url, {
+          method: "GET",
+          headers: supaHeaders()
+        });
+
+        if (!res.ok) {
+          throw new Error("HTTP " + res.status);
+        }
+
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
+          const remote = rows[0].payload;
+          const remoteTime = parseNum(remote.updatedAt) || new Date(rows[0].updated_at || 0).getTime();
+          const localTime = parseNum(state.updatedAt) || 0;
+
+          if (!localTime || remoteTime >= localTime || showFeedback) {
+            state = {
+              pallets: Array.isArray(remote.pallets) ? remote.pallets : [],
+              products: Array.isArray(remote.products) ? remote.products : [],
+              soldLogs: Array.isArray(remote.soldLogs) ? remote.soldLogs : [],
+              returns: Array.isArray(remote.returns) ? remote.returns : [],
+              expenses: Array.isArray(remote.expenses) ? remote.expenses : [],
+              updatedAt: remoteTime || Date.now()
+            };
+            writeLocalOnly(state);
+            renderAll();
+          }
+        } else if (hasAnyBusinessData(state)) {
+          await pushToCloud(false);
+        }
+
+        setBadgeStatus("Chmura OK", "var(--green)");
+        if (showFeedback) showToast("Zsynchronizowano z chmurą Supabase");
+      } catch (err) {
+        console.warn("Błąd pobierania z Supabase:", err);
+        setBadgeStatus("Lokalnie / Offline", "var(--amber)");
+        if (showFeedback) showToast("Brak połączenia z bazą — sprawdź tabelę w Supabase");
+      } finally {
+        isSyncingCloud = false;
+      }
+    }
+
+    async function pushToCloud(showFeedback = false) {
+      isSyncingCloud = true;
+      setBadgeStatus("Zapis w chmurze...", "var(--accent)");
+      try {
+        state.updatedAt = Date.now();
+        writeLocalOnly(state);
+
+        const url = SUPABASE_URL + "/rest/v1/" + SUPABASE_TABLE + "?on_conflict=id";
+        const res = await fetch(url, {
+          method: "POST",
+          headers: supaHeaders(),
+          body: JSON.stringify([
+            {
+              id: CLOUD_ROW_ID,
+              payload: state,
+              updated_at: new Date(state.updatedAt).toISOString()
+            }
+          ])
+        });
+
+        if (!res.ok) {
+          throw new Error("HTTP " + res.status);
+        }
+
+        setBadgeStatus("Chmura OK", "var(--green)");
+        if (showFeedback) showToast("Zapisano w chmurze Supabase");
+      } catch (err) {
+        console.warn("Błąd zapisu do Supabase:", err);
+        setBadgeStatus("Tylko lokalnie", "var(--amber)");
+        if (showFeedback) showToast("Zapisano lokalnie (błąd chmury)");
+      } finally {
+        isSyncingCloud = false;
+      }
+    }
+
+    function scheduleCloudPush() {
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => {
+        pushToCloud(false);
+      }, 250);
+    }
+
+    function hasAnyBusinessData(d) {
+      return (
+        (d.pallets && d.pallets.length > 0) ||
+        (d.products && d.products.length > 0) ||
+        (d.soldLogs && d.soldLogs.length > 0) ||
+        (d.returns && d.returns.length > 0) ||
+        (d.expenses && d.expenses.length > 0)
+      );
+    }
 
     /* LOGOWANIE / PIN */
     function hashSimple(str) {
@@ -1229,6 +1362,9 @@
     });
 
     document.getElementById("lockBtn").addEventListener("click", lockSystem);
+    document.getElementById("syncNowBtn").addEventListener("click", () => {
+      pullFromCloud(true);
+    });
 
     document.getElementById("changeCredsBtn").addEventListener("click", () => {
       const auth = getStoredAuth();
@@ -1259,19 +1395,33 @@
       document.getElementById("loginGate").classList.add("hidden");
       document.getElementById("appShell").classList.add("unlocked");
       renderAll();
+      pullFromCloud(false);
     }
 
-    /* PAMIĘĆ LOKALNA */
+    /* PAMIĘĆ LOKALNA + CHMURA */
     function checkStorage() {
       try {
         const k = "__rs_test__";
         window.localStorage.setItem(k, "1");
         window.localStorage.removeItem(k);
         storageAvailable = true;
-        document.getElementById("statusBadge").textContent = "Zapis aktywny";
       } catch (e) {
         storageAvailable = false;
-        document.getElementById("statusBadge").textContent = "Tryb pamięci";
+      }
+    }
+
+    function writeLocalOnly(dataObj) {
+      if (!storageAvailable) return;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(dataObj));
+      } catch (e) {
+        try {
+          const light = {
+            ...dataObj,
+            products: (dataObj.products || []).map((p) => ({ ...p, photo: "" }))
+          };
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(light));
+        } catch (err2) {}
       }
     }
 
@@ -1286,7 +1436,8 @@
           products: Array.isArray(d.products) ? d.products : [],
           soldLogs: Array.isArray(d.soldLogs) ? d.soldLogs : [],
           returns: Array.isArray(d.returns) ? d.returns : [],
-          expenses: Array.isArray(d.expenses) ? d.expenses : []
+          expenses: Array.isArray(d.expenses) ? d.expenses : [],
+          updatedAt: parseNum(d.updatedAt) || 0
         };
       } catch (e) {
         return emptyData();
@@ -1294,22 +1445,9 @@
     }
 
     function saveState() {
-      if (!storageAvailable) return;
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        document.getElementById("statusBadge").textContent = "Zapisano";
-      } catch (e) {
-        try {
-          const light = {
-            ...state,
-            products: state.products.map((p) => ({ ...p, photo: "" }))
-          };
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(light));
-          showToast("Zapisano (bez zdjęć — brak miejsca)");
-        } catch (err2) {
-          showToast("Zapisano w pamięci");
-        }
-      }
+      state.updatedAt = Date.now();
+      writeLocalOnly(state);
+      scheduleCloudPush();
     }
 
     function escapeHtml(str) {
@@ -2511,7 +2649,8 @@
             products: parsed.products,
             soldLogs: Array.isArray(parsed.soldLogs) ? parsed.soldLogs : [],
             returns: Array.isArray(parsed.returns) ? parsed.returns : [],
-            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+            updatedAt: Date.now()
           };
           saveState();
           renderAll();
@@ -2544,6 +2683,8 @@
     function initApp() {
       checkStorage();
       state = loadState();
+      setBadgeStatus("Lokalnie", "var(--muted)");
+
       const palDateEl = document.getElementById("palDate");
       const expDateEl = document.getElementById("expDate");
       const retDateEl = document.getElementById("retDate");
@@ -2565,4 +2706,3 @@
   </script>
 </body>
 </html>
-git push origin main
