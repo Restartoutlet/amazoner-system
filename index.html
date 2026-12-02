@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -23,7 +24,9 @@
       --border: #334155;
     }
 
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -227,7 +230,9 @@
       margin-bottom: 4px;
     }
 
-    input, select, textarea {
+    input,
+    select,
+    textarea {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
@@ -237,7 +242,9 @@
       font-size: 0.94rem;
     }
 
-    input:focus, select:focus, textarea:focus {
+    input:focus,
+    select:focus,
+    textarea:focus {
       outline: none;
       border-color: var(--accent);
     }
@@ -303,11 +310,31 @@
       margin-top: 10px;
     }
 
-    .btn-primary { background: var(--accent-dark); color: #fff; }
-    .btn-green { background: var(--green-dark); color: #fff; }
-    .btn-amber { background: var(--amber-dark); color: #fff; }
-    .btn-red { background: var(--red-dark); color: #fff; }
-    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-primary {
+      background: var(--accent-dark);
+      color: #fff;
+    }
+
+    .btn-green {
+      background: var(--green-dark);
+      color: #fff;
+    }
+
+    .btn-amber {
+      background: var(--amber-dark);
+      color: #fff;
+    }
+
+    .btn-red {
+      background: var(--red-dark);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
 
     .btn-sm {
       width: auto;
@@ -362,9 +389,20 @@
       background: var(--green);
     }
 
-    .pos { color: var(--green); font-weight: 700; }
-    .neg { color: var(--red); font-weight: 700; }
-    .warn { color: var(--amber); font-weight: 700; }
+    .pos {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .neg {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .warn {
+      color: var(--amber);
+      font-weight: 700;
+    }
 
     .channels {
       display: flex;
@@ -598,6 +636,7 @@
     }
   </style>
 </head>
+
 <body>
   <!-- EKRAN LOGOWANIA -->
   <div id="loginGate">
@@ -676,11 +715,13 @@
                 </div>
                 <div>
                   <label for="palCost">Koszt palety (PLN)</label>
-                  <input id="palCost" type="text" inputmode="decimal" placeholder="np. 2500" oninput="updatePalletUnitPreview()" />
+                  <input id="palCost" type="text" inputmode="decimal" placeholder="np. 2500"
+                    oninput="updatePalletUnitPreview()" />
                 </div>
                 <div>
                   <label for="palQty">Liczba produktów (szt.)</label>
-                  <input id="palQty" type="text" inputmode="numeric" placeholder="np. 200" oninput="updatePalletUnitPreview()" />
+                  <input id="palQty" type="text" inputmode="numeric" placeholder="np. 200"
+                    oninput="updatePalletUnitPreview()" />
                 </div>
                 <div>
                   <label for="palUnitOut">Koszt 1 sztuki (wyliczony)</label>
@@ -733,11 +774,13 @@
                 </div>
                 <div>
                   <label for="prodStock">Ilość sztuk na magazynie</label>
-                  <input id="prodStock" type="text" inputmode="numeric" value="1" oninput="updateProductMarginPreview()" />
+                  <input id="prodStock" type="text" inputmode="numeric" value="1"
+                    oninput="updateProductMarginPreview()" />
                 </div>
                 <div>
                   <label for="prodCost">Koszt 1 sztuki (PLN)</label>
-                  <input id="prodCost" type="text" inputmode="decimal" placeholder="Auto z palety lub wpisz" oninput="updateProductMarginPreview()" />
+                  <input id="prodCost" type="text" inputmode="decimal" placeholder="Auto z palety lub wpisz"
+                    oninput="updateProductMarginPreview()" />
                 </div>
                 <div>
                   <label for="prodMarket">Cena rynkowa (PLN)</label>
@@ -745,7 +788,8 @@
                 </div>
                 <div>
                   <label for="prodPrice">Twoja cena sprzedaży (PLN)</label>
-                  <input id="prodPrice" type="text" inputmode="decimal" placeholder="np. 220" oninput="updateProductMarginPreview()" />
+                  <input id="prodPrice" type="text" inputmode="decimal" placeholder="np. 220"
+                    oninput="updateProductMarginPreview()" />
                 </div>
               </div>
 
@@ -784,7 +828,8 @@
 
             <div class="card">
               <h2>Magazyn — produkty na stanie</h2>
-              <input id="searchProd" type="text" placeholder="Szukaj po nazwie, SKU, marce, modelu lub opisie..." style="margin-bottom:10px;" oninput="renderWarehouseAndSales()" />
+              <input id="searchProd" type="text" placeholder="Szukaj po nazwie, SKU, marce, modelu lub opisie..."
+                style="margin-bottom:10px;" oninput="renderWarehouseAndSales()" />
               <div id="warehouseList"></div>
             </div>
           </section>
@@ -794,7 +839,8 @@
             <div class="card">
               <h2>Sprzedaż — aktywne produkty w sprzedaży</h2>
               <div class="meta" style="margin-bottom:10px;">
-                Sprzedaż 1 sztuki zmniejsza stan na magazynie, aktualizuje odrobienie palety i finanse. Gdy stan spadnie do 0 szt., produkt znika z aktywnej sprzedaży.
+                Sprzedaż 1 sztuki zmniejsza stan na magazynie, aktualizuje odrobienie palety i finanse. Gdy stan spadnie
+                do 0 szt., produkt znika z aktywnej sprzedaży.
               </div>
               <div id="activeSalesList"></div>
             </div>
@@ -802,7 +848,9 @@
             <div class="card">
               <h2>Historia sprzedanych sztuk</h2>
               <div class="meta" style="margin-bottom:10px;">
-                Kliknij <strong>Przyjmij zwrot</strong> przy danej sprzedaży, jeśli klient odesłał towar — sztuka wróci na magazyn, zniknie z aktywnej sprzedaży (jeśli wraca do oferty) i skoryguje finanse oraz odrobienie palety.
+                Kliknij <strong>Przyjmij zwrot</strong> przy danej sprzedaży, jeśli klient odesłał towar — sztuka wróci
+                na magazyn, zniknie z aktywnej sprzedaży (jeśli wraca do oferty) i skoryguje finanse oraz odrobienie
+                palety.
               </div>
               <div id="soldHistoryList"></div>
             </div>
@@ -828,7 +876,8 @@
                 <div>
                   <label for="retCondition">Stan zwróconego towaru</label>
                   <select id="retCondition">
-                    <option value="Pełnowartościowy — do ponownej sprzedaży">Pełnowartościowy — do ponownej sprzedaży</option>
+                    <option value="Pełnowartościowy — do ponownej sprzedaży">Pełnowartościowy — do ponownej sprzedaży
+                    </option>
                     <option value="Do sprawdzenia / przetestowania">Do sprawdzenia / przetestowania</option>
                     <option value="Uszkodzony / niekompletny / przecena">Uszkodzony / niekompletny / przecena</option>
                   </select>
@@ -923,7 +972,8 @@
             <div class="card">
               <h2>Bezpieczeństwo logowania i kopia zapasowa (JSON)</h2>
               <div class="row-actions">
-                <button class="btn btn-ghost btn-sm" id="changeCredsBtn" type="button">Zmień login / hasło lub PIN</button>
+                <button class="btn btn-ghost btn-sm" id="changeCredsBtn" type="button">Zmień login / hasło lub
+                  PIN</button>
                 <button class="btn btn-ghost btn-sm" id="exportBtn" type="button">Pobierz kopię JSON</button>
                 <label class="btn btn-ghost btn-sm" style="margin-top:0;">
                   Wczytaj kopię JSON
@@ -1032,9 +1082,11 @@
   <!-- MODAL POWIĘKSZONEGO ZDJĘCIA -->
   <div class="modal-backdrop" id="photoModal" onclick="this.classList.remove('open')">
     <div class="modal-box" style="max-width:460px; text-align:center;" onclick="event.stopPropagation()">
-      <img id="photoModalImg" src="" alt="Zdjęcie produktu" style="max-width:100%; max-height:70vh; border-radius:12px;" />
+      <img id="photoModalImg" src="" alt="Zdjęcie produktu"
+        style="max-width:100%; max-height:70vh; border-radius:12px;" />
       <div class="row-actions" style="justify-content:center;">
-        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('photoModal').classList.remove('open')" type="button">Zamknij</button>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('photoModal').classList.remove('open')"
+          type="button">Zamknij</button>
       </div>
     </div>
   </div>
@@ -1259,7 +1311,7 @@
       try {
         if (window.sessionStorage.getItem(SESSION_KEY) === "1") return true;
         if (window.localStorage.getItem(SESSION_KEY) === "1") return true;
-      } catch (e) {}
+      } catch (e) { }
       return false;
     }
 
@@ -1271,14 +1323,14 @@
         } else {
           window.localStorage.removeItem(SESSION_KEY);
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     function lockSystem() {
       try {
         window.sessionStorage.removeItem(SESSION_KEY);
         window.localStorage.removeItem(SESSION_KEY);
-      } catch (e) {}
+      } catch (e) { }
       document.getElementById("appShell").classList.remove("unlocked");
       document.getElementById("loginGate").classList.remove("hidden");
       document.getElementById("loginPassInput").value = "";
@@ -1341,7 +1393,7 @@
             AUTH_KEY,
             JSON.stringify({ user, passHash: hashSimple(pass) })
           );
-        } catch (e) {}
+        } catch (e) { }
         setAuthenticated(remember);
         unlockApp();
         showToast("Ustawiono dostęp i zalogowano");
@@ -1386,7 +1438,7 @@
       }
       try {
         window.localStorage.setItem(AUTH_KEY, JSON.stringify({ user: u, passHash: hashSimple(p) }));
-      } catch (e) {}
+      } catch (e) { }
       document.getElementById("credsModal").classList.remove("open");
       showToast("Zaktualizowano dane logowania");
     });
@@ -1421,7 +1473,7 @@
             products: (dataObj.products || []).map((p) => ({ ...p, photo: "" }))
           };
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(light));
-        } catch (err2) {}
+        } catch (err2) { }
       }
     }
 
@@ -2148,7 +2200,8 @@
           const diff = soldRevenue - totalInvested;
           const pct = totalInvested > 0 ? Math.max(0, Math.min(100, (soldRevenue / totalInvested) * 100)) : 0;
           const isDone = diff >= 0;
-
+          const unpackedQty = Math.min(qty, inStockQty + soldQty);
+          const unpackPct = qty > 0 ? Math.min(100, Math.round((unpackedQty / qty) * 100)) : 0;
           return (
             '<div class="item-card">' +
             '<div class="item-top">' +
@@ -2166,6 +2219,15 @@
             " szt., aktywna sprzedaż: " +
             soldQty +
             " szt.)</div>" +
+            '<div style="margin-top:8px;">' +
+            '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">' +
+            '<span>Rozpakowane: <b>' + unpackedQty + '</b> / ' + qty + ' szt. (' + unpackPct + '%)</span>' +
+            '<span>Na magazynie: <b>' + inStockQty + '</b> szt.</span>' +
+            '</div>' +
+            '<div style="width:100%;height:8px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;">' +
+            '<div style="width:' + unpackPct + '%;height:100%;background:#22c55e;"></div>' +
+            '</div>' +
+            '</div>' +
             '<div class="meta">Koszt 1 szt.: <strong>' +
             fmtPLN(baseUnitCost) +
             "</strong></div>" +
@@ -2257,8 +2319,8 @@
               '<div class="item-top" style="gap:10px;">' +
               (pr.photo
                 ? '<img src="' +
-                  pr.photo +
-                  '" class="thumb" alt="Foto" onclick="openPhotoModal(this.src)" title="Kliknij aby powiększyć" />'
+                pr.photo +
+                '" class="thumb" alt="Foto" onclick="openPhotoModal(this.src)" title="Kliknij aby powiększyć" />'
                 : "") +
               '<div style="flex:1;">' +
               '<div class="item-title">' +
@@ -2419,8 +2481,8 @@
               "</div>" +
               (!s.returned
                 ? '<button class="btn btn-amber btn-sm" onclick="prepareReturnForSale(\'' +
-                  s.id +
-                  '\')" type="button">Przyjmij zwrot</button>'
+                s.id +
+                '\')" type="button">Przyjmij zwrot</button>'
                 : "") +
               "</div>" +
               "</div>"
@@ -2617,8 +2679,8 @@
       const catEntries = Object.entries(catMap);
       document.getElementById("expenseCategoryBreakdown").innerHTML = catEntries.length
         ? '<div class="meta"><strong>Rozbicie kosztów wg kategorii:</strong> ' +
-          catEntries.map(([c, val]) => escapeHtml(c) + ": <strong>" + fmtPLN(val) + "</strong>").join(" • ") +
-          "</div>"
+        catEntries.map(([c, val]) => escapeHtml(c) + ": <strong>" + fmtPLN(val) + "</strong>").join(" • ") +
+        "</div>"
         : "";
     }
 
@@ -2705,4 +2767,5 @@
     }
   </script>
 </body>
+
 </html>
