@@ -276,27 +276,68 @@
 
     .calc-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
       margin-top: 10px;
     }
 
     .mini-stat {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 10px;
+      border-radius: 9px;
+      padding: 7px 9px;
     }
 
     .mini-stat .ms-l {
-      font-size: 0.73rem;
+      font-size: 0.7rem;
       color: var(--muted);
+      line-height: 1.25;
     }
 
     .mini-stat .ms-v {
-      font-size: 0.98rem;
+      font-size: 0.92rem;
       font-weight: 700;
       margin-top: 2px;
+    }
+
+    .scan-action-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .scan-pill-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      margin-top: 0;
+      width: 100%;
+    }
+
+    .scan-pill-btn:active {
+      transform: scale(0.98);
+    }
+
+    .scan-sub-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: underline;
     }
 
     .btn {
@@ -799,38 +840,42 @@
               </div>
 
               <div style="margin-top:10px;">
-                <div>Zdjęcia produktu (kliknij „+” — aparat lub galeria)</div>
+                <label>Zdjęcia produktu (kliknij „+” — aparat lub galeria)</label>
                 <input id="prodPhoto" type="file" accept="image/*" multiple style="display:none;" />
-                <div id="prodSlotGrid" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"></div>
+                <div id="prodSlotGrid" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;"></div>
                 <input id="prodPhotoCam" type="file" accept="image/*" capture="environment" style="display:none;" />
                 <div id="prodSlotChoice" style="display:none; gap:8px; margin-top:8px;">
-                  <button type="button" class="btn" id="btnSlotCam">📷 Aparat</button>
-                  <button type="button" class="btn" id="btnSlotGallery">🖼️ Galeria</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnSlotCam">📷 Aparat</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnSlotGallery">🖼️ Galeria</button>
                 </div>
               </div>
 
+              <!-- UKRYTY INPUT DO SKANOWANIA FOTO PRODUKTU -->
+              <input type="file" id="visualSearchPhotoInput" accept="image/*" capture="environment" style="display:none;" />
+              <input type="file" id="eanPhotoFile" accept="image/*" style="display:none;" />
+
               <div style="margin-top:10px;">
                 <label for="eanInput">Kod EAN / kreskowy</label>
-                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:4px;">
-                  <input id="eanInput" type="text" placeholder="Kod EAN / kreskowy..."
-                    style="flex:1; min-width:160px;" />
-                  <button type="button" class="btn" id="btnScanEanLive">📷 SKANUJ EAN</button>
-                  <label class="btn" style="cursor:pointer; margin:0;">
-                    🖼️ Zdjęcie EAN
-                    <input type="file" id="eanPhotoFile" accept="image/*" capture="environment"
-                      style="display:none;" />
-                  </label>
-                  <button type="button" class="btn" id="btnLookupEanHere">ℹ️ Info o EAN</button>
+                <input id="eanInput" type="text" placeholder="Wpisz lub zeskanuj kod EAN..." />
+
+                <div class="scan-action-row">
+                  <button type="button" class="scan-pill-btn" id="btnScanVisualPhoto">📷 Skanuj foto</button>
+                  <button type="button" class="scan-pill-btn" id="btnScanEanLive">🔍 Skanuj EAN</button>
+                  <button type="button" class="scan-pill-btn" id="btnLookupEanHere">ℹ️ Info EAN</button>
+                </div>
+
+                <div>
+                  <span class="scan-sub-link" id="btnPickEanFromGallery">🖼️ Odczytaj EAN ze zdjęcia w galerii</span>
                 </div>
 
                 <div id="eanCameraWrap" style="display:none; margin-top:8px;">
                   <video id="eanVideoPreview"
                     style="width:100%; max-width:420px; border-radius:8px; background:#000;"></video>
-                  <button type="button" class="btn" id="btnCloseEanCam" style="margin-top:6px;">Zamknij kamerę</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnCloseEanCam" style="margin-top:6px;">Zamknij kamerę</button>
                 </div>
 
                 <div id="eanInfoBox"
-                  style="display:none; margin-top:8px; padding:10px; border:1px solid #444; border-radius:8px;">
+                  style="display:none; margin-top:8px; padding:10px; background:var(--surface); border:1px solid var(--border); border-radius:10px;">
                   <div id="eanInfoContent"></div>
                 </div>
               </div>
@@ -1083,8 +1128,8 @@
         <input id="editPhotoCam" type="file" accept="image/*" capture="environment" style="display:none;" />
         <div id="editSlotGrid" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"></div>
         <div id="editSlotChoice" style="display:none; gap:8px; margin-top:8px;">
-          <button type="button" class="btn" id="btnEditSlotCam">📷 Aparat</button>
-          <button type="button" class="btn" id="btnEditSlotGallery">🖼️ Galeria</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnEditSlotCam">📷 Aparat</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnEditSlotGallery">🖼️ Galeria</button>
         </div>
         <img id="editPhotoPreview" class="photo-preview" alt="Podgląd zdjęcia w karcie" />
       </div>
@@ -1714,11 +1759,11 @@
         const src = currentPhotoList[i] || "";
         const box = document.createElement("div");
         box.style.cssText =
-          "width:68px;height:68px;border:1px dashed #666;border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;overflow:hidden;background:#1b2230;";
+          "width:64px;height:64px;border:1px dashed #666;border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;overflow:hidden;background:#1b2230;";
         if (src) {
           box.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover;" /><span data-del="${i}" style="position:absolute;top:2px;right:4px;background:#000a;color:#fff;padding:0 5px;border-radius:4px;font-size:12px;">×</span>`;
         } else {
-          box.innerHTML = `<span style="font-size:24px;color:#aaa;">+</span>`;
+          box.innerHTML = `<span style="font-size:22px;color:#aaa;">+</span>`;
         }
         box.addEventListener("click", (ev) => {
           const delIdx = ev.target.getAttribute("data-del");
@@ -1780,11 +1825,11 @@
         const src = editPhotoList[i] || "";
         const box = document.createElement("div");
         box.style.cssText =
-          "width:68px;height:68px;border:1px dashed #666;border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;overflow:hidden;background:#1b2230;";
+          "width:64px;height:64px;border:1px dashed #666;border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;overflow:hidden;background:#1b2230;";
         if (src) {
           box.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover;" /><span data-del="${i}" style="position:absolute;top:2px;right:4px;background:#000a;color:#fff;padding:0 5px;border-radius:4px;font-size:12px;">×</span>`;
         } else {
-          box.innerHTML = `<span style="font-size:24px;color:#aaa;">+</span>`;
+          box.innerHTML = `<span style="font-size:22px;color:#aaa;">+</span>`;
         }
         box.addEventListener("click", (ev) => {
           const delIdx = ev.target.getAttribute("data-del");
@@ -2481,7 +2526,7 @@
         );
         const whMarginTotal = whSellTotal - whCostTotal;
         whSummaryBox.innerHTML =
-          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">' +
+          '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:7px;">' +
           '<div class="mini-stat"><div class="ms-l">Pozycji na stanie</div><div class="ms-v">' + whItemsCount + "</div></div>" +
           '<div class="mini-stat"><div class="ms-l">Sztuk na stanie</div><div class="ms-v">' + whQtyTotal + " szt.</div></div>" +
           '<div class="mini-stat"><div class="ms-l">Wartość kosztowa</div><div class="ms-v">' + fmtPLN(whCostTotal) + "</div></div>" +
@@ -2932,17 +2977,52 @@
       showToast("Wyczyszczono dane biznesowe");
     });
 
-    /* SKANER EAN */
+    /* SKANER FOTO + SKANER EAN */
     document.addEventListener("DOMContentLoaded", () => {
-      if (!window.ZXing) return;
-
-      const eanReader = new ZXing.BrowserMultiFormatReader();
       const eanInputEl = document.getElementById("eanInput");
       const eanCamWrap = document.getElementById("eanCameraWrap");
       const eanVideoEl = document.getElementById("eanVideoPreview");
       const eanInfoBox = document.getElementById("eanInfoBox");
       const eanInfoContent = document.getElementById("eanInfoContent");
+      const eanReader = window.ZXing ? new ZXing.BrowserMultiFormatReader() : null;
 
+      /* 1. SKANUJ FOTO PRODUKTU (aparat -> zapis do slotu + okno wyszukiwania wizualnego) */
+      document.getElementById("btnScanVisualPhoto")?.addEventListener("click", () => {
+        document.getElementById("visualSearchPhotoInput")?.click();
+      });
+
+      document.getElementById("visualSearchPhotoInput")?.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        compressPhotoFile(file, (dataUrl) => {
+          let freeIdx = currentPhotoList.findIndex((x) => !x);
+          if (freeIdx === -1) freeIdx = currentPhotoList.length < 5 ? currentPhotoList.length : 0;
+          currentPhotoList[freeIdx] = dataUrl;
+          currentPhotoData = currentPhotoList[0] || "";
+          renderProdSlots();
+
+          if (eanInfoBox && eanInfoContent) {
+            eanInfoBox.style.display = "block";
+            eanInfoContent.innerHTML = `
+              <div style="display:flex; gap:10px; align-items:center;">
+                <img src="${dataUrl}" alt="Skan foto" style="width:68px; height:68px; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
+                <div style="flex:1;">
+                  <div style="font-weight:700; font-size:0.86rem;">Zdjęcie dodane do karty</div>
+                  <div class="meta">Sprawdź produkt po zdjęciu lub nazwie:</div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+                    <a href="https://lens.google.com/" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none;">🔍 Google Lens</a>
+                    <a href="https://allegro.pl/" target="_blank" rel="noopener" class="btn btn-amber btn-sm" style="text-decoration:none;">🛒 Allegro</a>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+          showToast("Dodano zdjęcie produktu");
+        });
+        e.target.value = "";
+      });
+
+      /* 2. SKANER EAN I INFO EAN */
       async function fetchProductByEan(ean) {
         try {
           const r1 = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
@@ -3016,15 +3096,25 @@
 
         if (eanInputEl) eanInputEl.value = ean;
         eanInfoBox.style.display = "block";
-        eanInfoContent.innerHTML = `<div>Skanuję i szukam w sieci kodu <strong>${ean}</strong>...</div>`;
+        eanInfoContent.innerHTML = `<div>Szukam kodu <strong>${escapeHtml(ean)}</strong>...</div>`;
 
         const info = await fetchProductByEan(ean);
+        const allegroUrl = `https://allegro.pl/listing?string=${encodeURIComponent(ean)}`;
+        const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(ean)}`;
 
         if (!info) {
           eanInfoContent.innerHTML = `
-            <div><strong>EAN:</strong> ${ean}</div>
-            <div style="margin-top:4px;">Brak wpisu dla tego kodu w otwartych bazach EAN.</div>
+            <div><strong>EAN:</strong> ${escapeHtml(ean)}</div>
+            <div class="meta" style="margin-top:4px;">Brak wpisu w otwartych bazach EAN — sprawdź bezpośrednio:</div>
+            <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+              <a href="${allegroUrl}" target="_blank" rel="noopener" class="btn btn-amber btn-sm" style="text-decoration:none;">🛒 Szukaj na Allegro</a>
+              <a href="${googleUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none;">🔍 Google</a>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnHideEanData">Zamknij</button>
+            </div>
           `;
+          document.getElementById("btnHideEanData")?.addEventListener("click", () => {
+            eanInfoBox.style.display = "none";
+          });
           return;
         }
 
@@ -3033,13 +3123,15 @@
         const marketPriceField = document.getElementById("prodMarket");
 
         eanInfoContent.innerHTML = `
-          <div><strong>${info.title || "Produkt"}</strong> <span style="opacity:0.7;">(${info.source})</span></div>
-          ${info.desc ? `<div style="margin-top:4px;">${info.desc}</div>` : ""}
-          ${info.price ? `<div style="margin-top:4px;"><strong>Cena orientacyjna:</strong> ${info.price}</div>` : `<div style="margin-top:4px; opacity:0.75;">Brak ceny w bazie</div>`}
-          ${info.img ? `<img src="${info.img}" alt="" style="max-width:110px; max-height:110px; margin-top:6px; border-radius:6px; display:block;" />` : ""}
-          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn" id="btnUseEanData">Wstaw do pól</button>
-            <button type="button" class="btn" id="btnHideEanData">Zamknij</button>
+          <div><strong>${escapeHtml(info.title || "Produkt")}</strong> <span style="opacity:0.7;">(${escapeHtml(info.source)})</span></div>
+          ${info.desc ? `<div class="meta" style="margin-top:4px;">${escapeHtml(info.desc)}</div>` : ""}
+          ${info.price ? `<div style="margin-top:4px;"><strong>Cena orientacyjna:</strong> ${escapeHtml(info.price)}</div>` : ""}
+          ${info.img ? `<img src="${info.img}" alt="" style="max-width:96px; max-height:96px; margin-top:6px; border-radius:6px; display:block;" />` : ""}
+          <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-green btn-sm" id="btnUseEanData">Wstaw do pól</button>
+            <a href="${allegroUrl}" target="_blank" rel="noopener" class="btn btn-amber btn-sm" style="text-decoration:none;">🛒 Allegro</a>
+            <a href="${googleUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none;">🔍 Google</a>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnHideEanData">Zamknij</button>
           </div>
         `;
 
@@ -3072,15 +3164,19 @@
         showEanInfo(code);
       }
 
+      document.getElementById("btnPickEanFromGallery")?.addEventListener("click", () => {
+        document.getElementById("eanPhotoFile")?.click();
+      });
+
       document.getElementById("eanPhotoFile")?.addEventListener("change", async (e) => {
         const file = e.target.files?.[0];
-        if (!file) return;
+        if (!file || !eanReader) return;
         const imgUrl = URL.createObjectURL(file);
         try {
           const res = await eanReader.decodeFromImageUrl(imgUrl);
           setEanValue(res.getText());
         } catch {
-          alert("Nie udało się odczytać EAN ze zdjęcia. Spróbuj wyraźniej lub użyj skanowania na żywo.");
+          showToast("Nie odczytano EAN ze zdjęcia — spróbuj kamerą na żywo");
         } finally {
           URL.revokeObjectURL(imgUrl);
           e.target.value = "";
@@ -3088,7 +3184,7 @@
       });
 
       document.getElementById("btnScanEanLive")?.addEventListener("click", async () => {
-        if (!eanCamWrap || !eanVideoEl) return;
+        if (!eanCamWrap || !eanVideoEl || !eanReader) return;
         eanCamWrap.style.display = "block";
         try {
           await eanReader.decodeFromVideoDevice(null, eanVideoEl, (res) => {
@@ -3099,20 +3195,20 @@
             }
           });
         } catch {
-          alert("Nie udało się uruchomić kamery (sprawdź uprawnienia i HTTPS).");
+          showToast("Brak dostępu do kamery (sprawdź uprawnienia)");
           eanCamWrap.style.display = "none";
         }
       });
 
       document.getElementById("btnCloseEanCam")?.addEventListener("click", () => {
-        eanReader.reset();
+        if (eanReader) eanReader.reset();
         if (eanCamWrap) eanCamWrap.style.display = "none";
       });
 
       document.getElementById("btnLookupEanHere")?.addEventListener("click", () => {
         const code = (eanInputEl?.value || "").trim();
         if (!code) {
-          alert("Najpierw wpisz lub zeskanuj kod EAN.");
+          showToast("Najpierw wpisz lub zeskanuj kod EAN");
           return;
         }
         showEanInfo(code);
