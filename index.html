@@ -808,18 +808,19 @@
                   <button type="button" class="btn" id="btnSlotGallery">🖼️ Galeria</button>
                 </div>
               </div>
+
               <div style="margin-top:10px;">
                 <label for="eanInput">Kod EAN / kreskowy</label>
                 <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:4px;">
                   <input id="eanInput" type="text" placeholder="Kod EAN / kreskowy..."
                     style="flex:1; min-width:160px;" />
-                  <button type="button" class="btn" id="btnScanEanLive">📷 SKANUJ EAN<button>
-                      <label class="btn" style="cursor:pointer; margin:0;">
-                        🖼️ Zdjęcie EAN
-                        <input type="file" id="eanPhotoFile" accept="image/*" capture="environment"
-                          style="display:none;" />
-                      </label>
-                      <button type="button" class="btn" id="btnLookupEanHere">ℹ️ Info o EAN</button>
+                  <button type="button" class="btn" id="btnScanEanLive">📷 SKANUJ EAN</button>
+                  <label class="btn" style="cursor:pointer; margin:0;">
+                    🖼️ Zdjęcie EAN
+                    <input type="file" id="eanPhotoFile" accept="image/*" capture="environment"
+                      style="display:none;" />
+                  </label>
+                  <button type="button" class="btn" id="btnLookupEanHere">ℹ️ Info o EAN</button>
                 </div>
 
                 <div id="eanCameraWrap" style="display:none; margin-top:8px;">
@@ -862,7 +863,6 @@
                 style="margin-bottom:10px;" oninput="renderWarehouseAndSales()" />
               <div id="warehouseSummary" style="margin-bottom:10px;"></div>
               <div id="warehouseList"></div>
-
             </div>
           </section>
 
@@ -908,8 +908,7 @@
                 <div>
                   <label for="retCondition">Stan zwróconego towaru</label>
                   <select id="retCondition">
-                    <option value="Pełnowartościowy — do ponownej sprzedaży">Pełnowartościowy — do ponownej sprzedaży
-                    </option>
+                    <option value="Pełnowartościowy — do ponownej sprzedaży">Pełnowartościowy — do ponownej sprzedaży</option>
                     <option value="Do sprawdzenia / przetestowania">Do sprawdzenia / przetestowania</option>
                     <option value="Uszkodzony / niekompletny / przecena">Uszkodzony / niekompletny / przecena</option>
                   </select>
@@ -1004,8 +1003,7 @@
             <div class="card">
               <h2>Bezpieczeństwo logowania i kopia zapasowa (JSON)</h2>
               <div class="row-actions">
-                <button class="btn btn-ghost btn-sm" id="changeCredsBtn" type="button">Zmień login / hasło lub
-                  PIN</button>
+                <button class="btn btn-ghost btn-sm" id="changeCredsBtn" type="button">Zmień login / hasło lub PIN</button>
                 <button class="btn btn-ghost btn-sm" id="exportBtn" type="button">Pobierz kopię JSON</button>
                 <label class="btn btn-ghost btn-sm" style="margin-top:0;">
                   Wczytaj kopię JSON
@@ -1080,30 +1078,15 @@
         <textarea id="editDesc"></textarea>
       </div>
       <div style="margin-top:10px;">
-        <label for="eanInput">Kod EAN / kreskowy</label>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:4px;">
-          <input id="eanInput" type="text" placeholder="Kod EAN / kreskowy..." style="flex:1; min-width:160px;" />
-          <button type="button" class="btn" id="btnScanEanLive">📷 Na żywo</button>
-          <label class="btn" style="cursor:pointer; margin:0;">
-            🖼️ Zdjęcie EAN
-            <input type="file" id="eanPhotoFile" accept="image/*" capture="environment" style="display:none;" />
-          </label>
-          <button type="button" class="btn" id="btnSearchEanWeb">🔍 Szukaj w sieci</button>
-        </div>
-        <div id="eanCameraWrap" style="display:none; margin-top:8px;">
-          <video id="eanVideoPreview" style="width:100%; max-width:420px; border-radius:8px; background:#000;"></video>
-          <button type="button" class="btn" id="btnCloseEanCam" style="margin-top:6px;">Zamknij kamerę</button>
-        </div>
-      </div>
-      <div style="margin-top:10px;">
         <label for="editPhoto">Zmień lub dodaj zdjęcie produktu</label>
-        <input id="editPhoto" type="file" accept="image/*" capture="environment" />
-        <img id="<input id=" editPhotoCam" type="file" accept="image/*" capture="environment" style="display:none;" />
+        <input id="editPhoto" type="file" accept="image/*" multiple style="display:none;" />
+        <input id="editPhotoCam" type="file" accept="image/*" capture="environment" style="display:none;" />
         <div id="editSlotGrid" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"></div>
         <div id="editSlotChoice" style="display:none; gap:8px; margin-top:8px;">
           <button type="button" class="btn" id="btnEditSlotCam">📷 Aparat</button>
           <button type="button" class="btn" id="btnEditSlotGallery">🖼️ Galeria</button>
-        </div>" class="photo-preview" alt="Podgląd zdjęcia w karcie" />
+        </div>
+        <img id="editPhotoPreview" class="photo-preview" alt="Podgląd zdjęcia w karcie" />
       </div>
       <div class="row-actions">
         <button class="btn btn-primary" id="saveEditBtn" type="button">Zapisz zmiany w karcie</button>
@@ -1144,6 +1127,7 @@
     </div>
   </div>
 
+  <script src="https://unpkg.com/@zxing/library@latest"></script>
   <script>
     const SUPABASE_URL = "https://csffsjceqyqsxtgmswoc.supabase.co";
     const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzZmZzamNlcXlxc3h0Z21zd29jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzcxMTUsImV4cCI6MjExMTgxMzExNX0.v8Ozz816xIYQb99QqX1MvZ7A0LH2qUWIcoAl8ZJ8xXc";
@@ -1159,6 +1143,9 @@
     let currentPhotoData = "";
     let currentPhotoList = [];
     let editPhotoData = "";
+    let editPhotoList = [];
+    let activeProdSlot = 0;
+    let activeEditSlot = 0;
     let storageAvailable = false;
     let cloudSyncTimer = null;
     let isSyncingCloud = false;
@@ -1233,6 +1220,16 @@
         "Content-Type": "application/json",
         Prefer: "return=representation,resolution=merge-duplicates"
       };
+    }
+
+    function hasAnyBusinessData(d) {
+      return (
+        (d.pallets && d.pallets.length > 0) ||
+        (d.products && d.products.length > 0) ||
+        (d.soldLogs && d.soldLogs.length > 0) ||
+        (d.returns && d.returns.length > 0) ||
+        (d.expenses && d.expenses.length > 0)
+      );
     }
 
     async function pullFromCloud(showFeedback = false) {
@@ -1332,16 +1329,6 @@
       }, 250);
     }
 
-    function hasAnyBusinessData(d) {
-      return (
-        (d.pallets && d.pallets.length > 0) ||
-        (d.products && d.products.length > 0) ||
-        (d.soldLogs && d.soldLogs.length > 0) ||
-        (d.returns && d.returns.length > 0) ||
-        (d.expenses && d.expenses.length > 0)
-      );
-    }
-
     /* LOGOWANIE / PIN */
     function hashSimple(str) {
       let h = 2166136261;
@@ -1365,7 +1352,7 @@
       try {
         if (window.sessionStorage.getItem(SESSION_KEY) === "1") return true;
         if (window.localStorage.getItem(SESSION_KEY) === "1") return true;
-      } catch (e) { }
+      } catch (e) {}
       return false;
     }
 
@@ -1377,14 +1364,14 @@
         } else {
           window.localStorage.removeItem(SESSION_KEY);
         }
-      } catch (e) { }
+      } catch (e) {}
     }
 
     function lockSystem() {
       try {
         window.sessionStorage.removeItem(SESSION_KEY);
         window.localStorage.removeItem(SESSION_KEY);
-      } catch (e) { }
+      } catch (e) {}
       document.getElementById("appShell").classList.remove("unlocked");
       document.getElementById("loginGate").classList.remove("hidden");
       document.getElementById("loginPassInput").value = "";
@@ -1414,6 +1401,13 @@
           document.getElementById("loginUserInput").value = auth.user || "";
         }
       }
+    }
+
+    function unlockApp() {
+      document.getElementById("loginGate").classList.add("hidden");
+      document.getElementById("appShell").classList.add("unlocked");
+      renderAll();
+      pullFromCloud(false);
     }
 
     document.getElementById("loginSubmitBtn").addEventListener("click", () => {
@@ -1447,7 +1441,7 @@
             AUTH_KEY,
             JSON.stringify({ user, passHash: hashSimple(pass) })
           );
-        } catch (e) { }
+        } catch (e) {}
         setAuthenticated(remember);
         unlockApp();
         showToast("Ustawiono dostęp i zalogowano");
@@ -1492,17 +1486,10 @@
       }
       try {
         window.localStorage.setItem(AUTH_KEY, JSON.stringify({ user: u, passHash: hashSimple(p) }));
-      } catch (e) { }
+      } catch (e) {}
       document.getElementById("credsModal").classList.remove("open");
       showToast("Zaktualizowano dane logowania");
     });
-
-    function unlockApp() {
-      document.getElementById("loginGate").classList.add("hidden");
-      document.getElementById("appShell").classList.add("unlocked");
-      renderAll();
-      pullFromCloud(false);
-    }
 
     /* PAMIĘĆ LOKALNA + CHMURA */
     function checkStorage() {
@@ -1524,10 +1511,10 @@
         try {
           const light = {
             ...dataObj,
-            products: (dataObj.products || []).map((p) => ({ ...p, photo: "" }))
+            products: (dataObj.products || []).map((p) => ({ ...p, photo: "", images: [] }))
           };
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(light));
-        } catch (err2) { }
+        } catch (err2) {}
       }
     }
 
@@ -1719,8 +1706,6 @@
       reader.readAsDataURL(file);
     }
 
-    let activeProdSlot = 0;
-
     function renderProdSlots() {
       const grid = document.getElementById("prodSlotGrid");
       if (!grid) return;
@@ -1728,7 +1713,8 @@
       for (let i = 0; i < 5; i++) {
         const src = currentPhotoList[i] || "";
         const box = document.createElement("div");
-        box.style.cssText = "width:68px;height:68px;border:1px dashed #666;border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;overflow:hidden;background:#1b2230;";
+        box.style.cssText =
+          "width:68px;height:68px;border:1px dashed #666;border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;overflow:hidden;background:#1b2230;";
         if (src) {
           box.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover;" /><span data-del="${i}" style="position:absolute;top:2px;right:4px;background:#000a;color:#fff;padding:0 5px;border-radius:4px;font-size:12px;">×</span>`;
         } else {
@@ -1781,1637 +1767,1395 @@
           currentPhotoList[targetIdx] = dataUrl;
           currentPhotoData = currentPhotoList[0] || "";
           renderProdSlots();
-          let editPhotoList = [];
-          let activeEditSlot = 0;
-
-          function renderEditSlots() {
-            const grid = document.getElementById("editSlotGrid");
-            if (!grid) return;
-            grid.innerHTML = "";
-            for (let i = 0; i < 5; i++) {
-              const src = editPhotoList[i] || "";
-              const box = document.createElement("div");
-              box.style.cssText = "width:68px;height:68px;border:1px dashed #666;border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;overflow:hidden;background:#1b2230;";
-              if (src) {
-                box.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover;" /><span data-del="${i}" style="position:absolute;top:2px;right:4px;background:#000a;color:#fff;padding:0 5px;border-radius:4px;font-size:12px;">×</span>`;
-              } else {
-                box.innerHTML = `<span style="font-size:24px;color:#aaa;">+</span>`;
-              }
-              box.addEventListener("click", (ev) => {
-                const delIdx = ev.target.getAttribute("data-del");
-                if (delIdx !== null) {
-                  ev.stopPropagation();
-                  editPhotoList.splice(Number(delIdx), 1);
-                  editPhotoData = editPhotoList[0] || "";
-                  renderEditSlots();
-                  return;
-                }
-                activeEditSlot = i;
-                const choice = document.getElementById("editSlotChoice");
-                if (choice) choice.style.display = "flex";
-              });
-              grid.appendChild(box);
-            }
-          }
-
-          document.getElementById("btnEditSlotCam").addEventListener("click", () => {
-            document.getElementById("editSlotChoice").style.display = "none";
-            document.getElementById("editPhotoCam").click();
-          });
-
-          document.getElementById("btnEditSlotGallery").addEventListener("click", () => {
-            document.getElementById("editSlotChoice").style.display = "none";
-            document.getElementById("editPhoto").click();
-          });
-
-          document.getElementById("editPhotoCam").addEventListener("change", (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            compressPhotoFile(file, (dataUrl) => {
-              editPhotoList[activeEditSlot] = dataUrl;
-              editPhotoData = editPhotoList[0] || "";
-              renderEditSlots();
-            });
-            e.target.value = "";
-          });
-
-          document.getElementById("editPhoto").addEventListener("change", (e) => {
-            const files = Array.from(e.target.files || []);
-            if (!files.length) return;
-            files.forEach((file, offset) => {
-              const targetIdx = Math.min(4, activeEditSlot + offset);
-              compressPhotoFile(file, (dataUrl) => {
-                editPhotoList[targetIdx] = dataUrl;
-                editPhotoData = editPhotoList[0] || "";
-                renderEditSlots();
-              });
-            });
-            e.target.value = "";
-          });
-          prev.style.display = "block";
         });
       });
+      e.target.value = "";
+    });
 
-      window.openPhotoModal = function (src) {
-        if (!src) return;
-        document.getElementById("photoModalImg").src = src;
-        document.getElementById("photoModal").classList.add("open");
-      };
-
-      document.getElementById("addProductBtn").addEventListener("click", () => {
-        const name = document.getElementById("prodName").value.trim();
-        if (!name) {
-          showToast("Wpisz nazwę produktu!");
-          document.getElementById("prodName").focus();
-          return;
+    function renderEditSlots() {
+      const grid = document.getElementById("editSlotGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      for (let i = 0; i < 5; i++) {
+        const src = editPhotoList[i] || "";
+        const box = document.createElement("div");
+        box.style.cssText =
+          "width:68px;height:68px;border:1px dashed #666;border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;overflow:hidden;background:#1b2230;";
+        if (src) {
+          box.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover;" /><span data-del="${i}" style="position:absolute;top:2px;right:4px;background:#000a;color:#fff;padding:0 5px;border-radius:4px;font-size:12px;">×</span>`;
+        } else {
+          box.innerHTML = `<span style="font-size:24px;color:#aaa;">+</span>`;
         }
+        box.addEventListener("click", (ev) => {
+          const delIdx = ev.target.getAttribute("data-del");
+          if (delIdx !== null) {
+            ev.stopPropagation();
+            editPhotoList.splice(Number(delIdx), 1);
+            editPhotoData = editPhotoList[0] || "";
+            renderEditSlots();
+            return;
+          }
+          activeEditSlot = i;
+          const choice = document.getElementById("editSlotChoice");
+          if (choice) choice.style.display = "flex";
+        });
+        grid.appendChild(box);
+      }
+    }
 
-        const palletId = document.getElementById("prodPallet").value || "";
-        const code = document.getElementById("prodCode").value.trim();
-        const brand = document.getElementById("prodBrand").value.trim();
-        const model = document.getElementById("prodModel").value.trim();
-        const stock = Math.max(1, Math.round(parseNum(document.getElementById("prodStock").value) || 1));
-        const cost = parseNum(document.getElementById("prodCost").value);
-        const marketPrice = parseNum(document.getElementById("prodMarket").value);
-        const price = parseNum(document.getElementById("prodPrice").value);
-        const desc = document.getElementById("prodDesc").value.trim();
+    document.getElementById("btnEditSlotCam").addEventListener("click", () => {
+      document.getElementById("editSlotChoice").style.display = "none";
+      document.getElementById("editPhotoCam").click();
+    });
 
-        state.products.unshift({
+    document.getElementById("btnEditSlotGallery").addEventListener("click", () => {
+      document.getElementById("editSlotChoice").style.display = "none";
+      document.getElementById("editPhoto").click();
+    });
+
+    document.getElementById("editPhotoCam").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressPhotoFile(file, (dataUrl) => {
+        editPhotoList[activeEditSlot] = dataUrl;
+        editPhotoData = editPhotoList[0] || "";
+        renderEditSlots();
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("editPhoto").addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      files.forEach((file, offset) => {
+        const targetIdx = Math.min(4, activeEditSlot + offset);
+        compressPhotoFile(file, (dataUrl) => {
+          editPhotoList[targetIdx] = dataUrl;
+          editPhotoData = editPhotoList[0] || "";
+          renderEditSlots();
+        });
+      });
+      e.target.value = "";
+    });
+
+    window.openPhotoModal = function (src) {
+      if (!src) return;
+      document.getElementById("photoModalImg").src = src;
+      document.getElementById("photoModal").classList.add("open");
+    };
+
+    document.getElementById("addProductBtn").addEventListener("click", () => {
+      const name = document.getElementById("prodName").value.trim();
+      if (!name) {
+        showToast("Wpisz nazwę produktu!");
+        document.getElementById("prodName").focus();
+        return;
+      }
+
+      const palletId = document.getElementById("prodPallet").value || "";
+      const code = document.getElementById("prodCode").value.trim();
+      const brand = document.getElementById("prodBrand").value.trim();
+      const model = document.getElementById("prodModel").value.trim();
+      const stock = Math.max(1, Math.round(parseNum(document.getElementById("prodStock").value) || 1));
+      const cost = parseNum(document.getElementById("prodCost").value);
+      const marketPrice = parseNum(document.getElementById("prodMarket").value);
+      const price = parseNum(document.getElementById("prodPrice").value);
+      const desc = document.getElementById("prodDesc").value.trim();
+
+      state.products.unshift({
+        id: uid(),
+        palletId,
+        code,
+        name,
+        brand,
+        model,
+        stock,
+        cost,
+        marketPrice,
+        price,
+        desc,
+        photo: currentPhotoData,
+        images: currentPhotoList.length ? currentPhotoList.slice() : (currentPhotoData ? [currentPhotoData] : []),
+        channels: [],
+        listed: false
+      });
+
+      saveState();
+
+      document.getElementById("prodCode").value = "";
+      document.getElementById("prodName").value = "";
+      document.getElementById("prodBrand").value = "";
+      document.getElementById("prodModel").value = "";
+      document.getElementById("prodStock").value = "1";
+      document.getElementById("prodMarket").value = "";
+      document.getElementById("prodPrice").value = "";
+      document.getElementById("prodDesc").value = "";
+      document.getElementById("prodPhoto").value = "";
+      currentPhotoData = "";
+      currentPhotoList = [];
+      renderProdSlots();
+      window.updateProductMarginPreview();
+
+      renderAll();
+      showToast("Dodano do magazynu: " + name + " (" + stock + " szt.)");
+    });
+
+    window.openEditModal = function (prodId) {
+      const pr = state.products.find((p) => p.id === prodId);
+      if (!pr) return;
+
+      renderSelects();
+      document.getElementById("editProdId").value = pr.id;
+      document.getElementById("editName").value = pr.name || "";
+      document.getElementById("editCode").value = pr.code || "";
+      document.getElementById("editBrand").value = pr.brand || "";
+      document.getElementById("editModel").value = pr.model || "";
+      document.getElementById("editStock").value = pr.stock ?? 1;
+      document.getElementById("editCost").value = pr.cost ?? 0;
+      document.getElementById("editMarket").value = pr.marketPrice ?? 0;
+      document.getElementById("editPrice").value = pr.price ?? 0;
+      document.getElementById("editPallet").value = pr.palletId || "";
+      document.getElementById("editDesc").value = pr.desc || "";
+      document.getElementById("editPhoto").value = "";
+
+      editPhotoList = Array.isArray(pr.images) && pr.images.length
+        ? [...pr.images]
+        : (pr.photo ? [pr.photo] : []);
+      editPhotoData = editPhotoList[0] || "";
+      const choice = document.getElementById("editSlotChoice");
+      if (choice) choice.style.display = "none";
+      renderEditSlots();
+      document.getElementById("editModal").classList.add("open");
+    };
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("editModal").classList.remove("open");
+    });
+
+    document.getElementById("saveEditBtn").addEventListener("click", () => {
+      const id = document.getElementById("editProdId").value;
+      const pr = state.products.find((p) => p.id === id);
+      if (!pr) return;
+
+      const newName = document.getElementById("editName").value.trim();
+      if (!newName) {
+        showToast("Nazwa produktu nie może być pusta!");
+        return;
+      }
+
+      pr.name = newName;
+      pr.code = document.getElementById("editCode").value.trim();
+      pr.brand = document.getElementById("editBrand").value.trim();
+      pr.model = document.getElementById("editModel").value.trim();
+      pr.stock = Math.max(0, Math.round(parseNum(document.getElementById("editStock").value)));
+      pr.cost = parseNum(document.getElementById("editCost").value);
+      pr.marketPrice = parseNum(document.getElementById("editMarket").value);
+      pr.price = parseNum(document.getElementById("editPrice").value);
+      pr.palletId = document.getElementById("editPallet").value || "";
+      pr.desc = document.getElementById("editDesc").value.trim();
+      pr.images = [...editPhotoList];
+      pr.photo = editPhotoList[0] || "";
+      if (pr.stock > 0 && Array.isArray(pr.channels) && pr.channels.length > 0) {
+        pr.listed = true;
+      }
+
+      saveState();
+      document.getElementById("editModal").classList.remove("open");
+      renderAll();
+      showToast("Zapisano zmiany w karcie produktu");
+    });
+
+    window.toggleChannel = function (prodId, ch) {
+      const prod = state.products.find((p) => p.id === prodId);
+      if (!prod) return;
+      if (!Array.isArray(prod.channels)) prod.channels = [];
+      if (prod.channels.includes(ch)) {
+        prod.channels = prod.channels.filter((x) => x !== ch);
+      } else {
+        prod.channels.push(ch);
+        prod.listed = true;
+      }
+      saveState();
+      renderAll();
+    };
+
+    window.sendToSales = function (prodId) {
+      const prod = state.products.find((p) => p.id === prodId);
+      if (!prod) return;
+      prod.listed = true;
+      if (!Array.isArray(prod.channels) || prod.channels.length === 0) {
+        prod.channels = ["Targ"];
+      }
+      saveState();
+      renderAll();
+      showToast("Przeniesiono do zakładki Sprzedaż");
+    };
+
+    window.sellOneUnit = function (prodId) {
+      const prod = state.products.find((p) => p.id === prodId);
+      if (!prod) return;
+      const avail = Math.max(0, Math.round(parseNum(prod.stock)));
+      if (avail <= 0) {
+        showToast("Brak sztuk na stanie!");
+        return;
+      }
+
+      const qtyEntered = prompt(
+        "Ile sztuk sprzedajesz? (" + prod.name + ", dostępne: " + avail + " szt.)",
+        "1"
+      );
+      if (qtyEntered === null) return;
+      const qty = Math.round(parseNum(qtyEntered));
+      if (!qty || qty < 1) {
+        showToast("Podaj poprawną liczbę sztuk (min. 1).");
+        return;
+      }
+      if (qty > avail) {
+        showToast("Za mało sztuk na stanie! Dostępne: " + avail + " szt.");
+        return;
+      }
+
+      const defaultUnit = prod.price > 0 ? prod.price : prod.marketPrice;
+      const defaultTotal = defaultUnit ? (defaultUnit * qty).toFixed(2) : "";
+      const entered = prompt(
+        "Sprzedaż " + qty + " szt. (" + prod.name + ", zostało po sprzedaży: " + (avail - qty) + " szt.).\nJaka łączna kwota za wszystkie " + qty + " szt.?",
+        defaultTotal
+      );
+      if (entered === null) return;
+      const totalSold = parseNum(entered);
+      const unitSoldPrice = qty > 0 ? totalSold / qty : totalSold;
+
+      const channelChoice = prompt(
+        "Gdzie sprzedano? Wpisz:\nShopify, Allegro, OLX, Vinted, Facebook lub Targ",
+        prod.channels && prod.channels[0] ? prod.channels[0] : "Targ"
+      );
+      if (channelChoice === null) return;
+      const soldChannel = channelChoice.trim() || "Targ";
+
+      prod.stock = avail - qty;
+      if (prod.stock <= 0) {
+        prod.stock = 0;
+        prod.listed = false;
+      }
+
+      for (let i = 0; i < qty; i++) {
+        state.soldLogs.unshift({
           id: uid(),
-          palletId,
-          code,
-          name,
-          brand,
-          model,
-          stock,
-          cost,
-          marketPrice,
-          price,
-          desc,
-          photo: currentPhotoData,
+          productId: prod.id,
+          palletId: prod.palletId || "",
+          name: prod.name,
+          code: prod.code || "",
+          brand: prod.brand || "",
+          model: prod.model || "",
+          cost: parseNum(prod.cost),
+          soldPrice: unitSoldPrice,
+          soldChannel,
+          soldDate: todayStr(),
+          returned: false
+        });
+      }
 
-          images: currentPhotoList.length ? currentPhotoList.slice() : (currentPhotoData ? [currentPhotoData] : []),
+      saveState();
+      renderAll();
+
+      if (prod.stock === 0) {
+        showToast("Sprzedano ostatnie sztuki — zdjęto ze sprzedaży");
+      } else {
+        showToast("Sprzedano " + qty + " szt. — zostało: " + prod.stock + " szt.");
+      }
+    };
+
+    /* ZWROTY */
+    window.prepareReturnForSale = function (saleId) {
+      switchTab("tab-zwroty");
+      const sel = document.getElementById("retSaleSelect");
+      if (sel) {
+        sel.value = saleId;
+        window.syncReturnAmountFromSale();
+      }
+    };
+
+    window.syncReturnAmountFromSale = function () {
+      const saleId = document.getElementById("retSaleSelect").value;
+      const sale = state.soldLogs.find((s) => s.id === saleId);
+      if (sale) {
+        document.getElementById("retAmount").value = parseNum(sale.soldPrice).toFixed(2);
+      }
+    };
+
+    document.getElementById("addReturnBtn").addEventListener("click", () => {
+      const saleId = document.getElementById("retSaleSelect").value;
+      const sale = state.soldLogs.find((s) => s.id === saleId);
+      if (!sale) {
+        showToast("Wybierz sprzedaż, której dotyczy zwrot!");
+        return;
+      }
+      if (sale.returned) {
+        showToast("Ta sprzedaż została już oznaczona jako zwrócona");
+        return;
+      }
+
+      const refundAmount = parseNum(document.getElementById("retAmount").value);
+      const retDate = document.getElementById("retDate").value || todayStr();
+      const condition = document.getElementById("retCondition").value;
+      const reason = document.getElementById("retReason").value.trim();
+      const restock = document.getElementById("retRestockChk").checked;
+
+      sale.returned = true;
+      sale.refundAmount = refundAmount;
+      sale.returnDate = retDate;
+
+      let prod = state.products.find((p) => p.id === sale.productId);
+      if (!prod && restock) {
+        prod = {
+          id: sale.productId || uid(),
+          palletId: sale.palletId || "",
+          code: sale.code || "",
+          name: sale.name,
+          brand: sale.brand || "",
+          model: sale.model || "",
+          stock: 0,
+          cost: parseNum(sale.cost),
+          marketPrice: parseNum(sale.soldPrice),
+          price: parseNum(sale.soldPrice),
+          desc: "Przywrócone ze zwrotu",
+          photo: "",
           channels: [],
           listed: false
-        });
+        };
+        state.products.unshift(prod);
+      }
 
-        saveState();
-
-        document.getElementById("prodCode").value = "";
-        document.getElementById("prodName").value = "";
-        document.getElementById("prodBrand").value = "";
-        document.getElementById("prodModel").value = "";
-        document.getElementById("prodStock").value = "1";
-        document.getElementById("prodMarket").value = "";
-        document.getElementById("prodPrice").value = "";
-        document.getElementById("prodDesc").value = "";
-        document.getElementById("prodPhoto").value = "";
-        currentPhotoData = "";
-        currentPhotoList = [];
-        document.getElementById("prodPhotoPreview").style.display = "none";
-        window.updateProductMarginPreview();
-
-        renderAll();
-        showToast("Dodano do magazynu: " + name + " (" + stock + " szt.)");
-      });
-
-      window.openEditModal = function (prodId) {
-        const pr = state.products.find((p) => p.id === prodId);
-        if (!pr) return;
-
-        renderSelects();
-        document.getElementById("editProdId").value = pr.id;
-        document.getElementById("editName").value = pr.name || "";
-        document.getElementById("editCode").value = pr.code || "";
-        document.getElementById("editBrand").value = pr.brand || "";
-        document.getElementById("editModel").value = pr.model || "";
-        document.getElementById("editStock").value = pr.stock ?? 1;
-        document.getElementById("editCost").value = pr.cost ?? 0;
-        document.getElementById("editMarket").value = pr.marketPrice ?? 0;
-        document.getElementById("editPrice").value = pr.price ?? 0;
-        document.getElementById("editPallet").value = pr.palletId || "";
-        document.getElementById("editDesc").value = pr.desc || "";
-        document.getElementById("editPhoto").value = "";
-
-        editPhotoList = Array.isArray(pr.images) && pr.images.length
-          ? [...pr.images]
-          : (pr.photo ? [pr.photo] : []);
-        editPhotoData = editPhotoList[0] || "";
-        const choice = document.getElementById("editSlotChoice");
-        if (choice) choice.style.display = "none";
-        renderEditSlots();
-        document.getElementById("editModal").classList.add("open");
-      };
-
-      document.getElementById("closeModalBtn").addEventListener("click", () => {
-        document.getElementById("editModal").classList.remove("open");
-      });
-
-      document.getElementById("saveEditBtn").addEventListener("click", () => {
-        const id = document.getElementById("editProdId").value;
-        const pr = state.products.find((p) => p.id === id);
-        if (!pr) return;
-
-        const newName = document.getElementById("editName").value.trim();
-        if (!newName) {
-          showToast("Nazwa produktu nie może być pusta!");
-          return;
-        }
-
-        pr.name = newName;
-        pr.code = document.getElementById("editCode").value.trim();
-        pr.brand = document.getElementById("editBrand").value.trim();
-        pr.model = document.getElementById("editModel").value.trim();
-        pr.stock = Math.max(0, Math.round(parseNum(document.getElementById("editStock").value)));
-        pr.cost = parseNum(document.getElementById("editCost").value);
-        pr.marketPrice = parseNum(document.getElementById("editMarket").value);
-        pr.price = parseNum(document.getElementById("editPrice").value);
-        pr.palletId = document.getElementById("editPallet").value || "";
-        pr.desc = document.getElementById("editDesc").value.trim();
-        pr.photo = editPhotoData;
-        pr.images = [...editPhotoList];
-        pr.photo = editPhotoList[0] || "";
-        if (pr.stock > 0 && Array.isArray(pr.channels) && pr.channels.length > 0) {
-          pr.listed = true;
-        }
-
-        saveState();
-        document.getElementById("editModal").classList.remove("open");
-        renderAll();
-        showToast("Zapisano zmiany w karcie produktu");
-      });
-
-      window.toggleChannel = function (prodId, ch) {
-        const prod = state.products.find((p) => p.id === prodId);
-        if (!prod) return;
-        if (!Array.isArray(prod.channels)) prod.channels = [];
-        if (prod.channels.includes(ch)) {
-          prod.channels = prod.channels.filter((x) => x !== ch);
-        } else {
-          prod.channels.push(ch);
+      if (prod && restock) {
+        prod.stock = Math.max(0, Math.round(parseNum(prod.stock))) + 1;
+        if (Array.isArray(prod.channels) && prod.channels.length > 0) {
           prod.listed = true;
         }
-        saveState();
-        renderAll();
-      };
+      }
 
-      window.sendToSales = function (prodId) {
-        const prod = state.products.find((p) => p.id === prodId);
-        if (!prod) return;
-        prod.listed = true;
-        if (!Array.isArray(prod.channels) || prod.channels.length === 0) {
-          prod.channels = ["Targ"];
+      state.returns.unshift({
+        id: uid(),
+        saleId: sale.id,
+        productId: sale.productId || "",
+        palletId: sale.palletId || "",
+        name: sale.name,
+        code: sale.code || "",
+        brand: sale.brand || "",
+        model: sale.model || "",
+        originalPrice: parseNum(sale.soldPrice),
+        refundAmount,
+        cost: parseNum(sale.cost),
+        soldChannel: sale.soldChannel || "-",
+        retDate,
+        condition,
+        reason,
+        restocked: restock
+      });
+
+      saveState();
+      document.getElementById("retReason").value = "";
+      renderAll();
+      showToast("Zwrot zarejestrowany" + (restock ? " — +1 szt. wróciła na magazyn" : ""));
+    });
+
+    window.deleteReturn = function (retId) {
+      const ret = state.returns.find((r) => r.id === retId);
+      if (ret && ret.saleId) {
+        const sale = state.soldLogs.find((s) => s.id === ret.saleId);
+        if (sale) {
+          sale.returned = false;
+          delete sale.refundAmount;
+          delete sale.returnDate;
         }
-        saveState();
-        renderAll();
-        showToast("Przeniesiono do zakładki Sprzedaż");
+        if (ret.restocked && ret.productId) {
+          const prod = state.products.find((p) => p.id === ret.productId);
+          if (prod && Math.round(parseNum(prod.stock)) > 0) {
+            prod.stock = Math.round(parseNum(prod.stock)) - 1;
+            if (prod.stock === 0) prod.listed = false;
+          }
+        }
+      }
+      state.returns = state.returns.filter((r) => r.id !== retId);
+      saveState();
+      renderAll();
+      showToast("Usunięto wpis zwrotu");
+    };
+
+    /* KOSZTY (OGÓLNE vs DO PALETY) */
+    window.toggleExpensePalletField = function () {
+      const type = document.getElementById("expType").value;
+      const wrap = document.getElementById("expPalletWrap");
+      wrap.style.display = type === "pallet" ? "block" : "none";
+    };
+
+    document.getElementById("addExpenseBtn").addEventListener("click", () => {
+      const type = document.getElementById("expType").value;
+      const category = document.getElementById("expCategory").value;
+      const title = document.getElementById("expTitle").value.trim();
+      const amount = parseNum(document.getElementById("expAmount").value);
+      const date = document.getElementById("expDate").value || todayStr();
+      const palletId = type === "pallet" ? document.getElementById("expPallet").value || "" : "";
+
+      if (amount <= 0) {
+        showToast("Wpisz kwotę kosztu!");
+        return;
+      }
+      if (type === "pallet" && !palletId) {
+        showToast("Wybierz paletę, do której przypisujesz koszt!");
+        return;
+      }
+
+      const finalTitle = title || category;
+      state.expenses.unshift({
+        id: uid(),
+        type,
+        category,
+        title: finalTitle,
+        amount,
+        date,
+        palletId
+      });
+
+      saveState();
+      document.getElementById("expTitle").value = "";
+      document.getElementById("expAmount").value = "";
+      renderAll();
+      showToast(type === "pallet" ? "Dodano koszt do palety" : "Dodano koszt ogólny");
+    });
+
+    window.deleteProduct = function (prodId) {
+      state.products = state.products.filter((p) => p.id !== prodId);
+      saveState();
+      renderAll();
+      showToast("Usunięto produkt");
+    };
+
+    window.deletePallet = function (palId) {
+      state.pallets = state.pallets.filter((p) => p.id !== palId);
+      saveState();
+      renderAll();
+      showToast("Usunięto paletę");
+    };
+
+    window.deleteExpense = function (expId) {
+      state.expenses = state.expenses.filter((e) => e.id !== expId);
+      saveState();
+      renderAll();
+      showToast("Usunięto koszt");
+    };
+
+    /* FINANSE I OKRESY */
+    document.querySelectorAll(".period-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".period-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentPeriod = btn.dataset.period;
+        renderReports();
+      });
+    });
+
+    function inPeriod(dateStr, period) {
+      if (period === "all") return true;
+      if (!dateStr) return false;
+      const d = new Date(dateStr + "T12:00:00");
+      const now = new Date();
+      const diffDays = (now - d) / (1000 * 60 * 60 * 24);
+      if (period === "day") return dateStr === todayStr();
+      if (period === "week") return diffDays >= -1 && diffDays <= 7;
+      if (period === "month") return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      return true;
+    }
+
+    function renderSelects() {
+      const palSelect = document.getElementById("prodPallet");
+      const expSelect = document.getElementById("expPallet");
+      const editSelect = document.getElementById("editPallet");
+      const retSelect = document.getElementById("retSaleSelect");
+
+      const curPal = palSelect.value;
+      const curExpPal = expSelect.value;
+      const curEditPal = editSelect.value;
+      const curRet = retSelect.value;
+
+      const palOptions =
+        '<option value="">-- Bez palety --</option>' +
+        state.pallets
+          .map(
+            (p) =>
+              '<option value="' +
+              escapeHtml(p.id) +
+              '">' +
+              escapeHtml(p.name) +
+              " (" +
+              fmtPLN(getPalletUnitCost(p, false)) +
+              "/szt.)</option>"
+          )
+          .join("");
+
+      palSelect.innerHTML = palOptions;
+      editSelect.innerHTML = palOptions;
+
+      expSelect.innerHTML =
+        '<option value="">-- Wybierz paletę --</option>' +
+        state.pallets
+          .map((p) => '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + "</option>")
+          .join("");
+
+      const activeSalesForReturn = state.soldLogs.filter((s) => !s.returned);
+      retSelect.innerHTML =
+        '<option value="">-- Wybierz sprzedaż do zwrotu --</option>' +
+        activeSalesForReturn
+          .map(
+            (s) =>
+              '<option value="' +
+              escapeHtml(s.id) +
+              '">' +
+              escapeHtml(s.name) +
+              " • " +
+              fmtPLN(s.soldPrice) +
+              " • " +
+              escapeHtml(s.soldChannel || "-") +
+              " (" +
+              escapeHtml(s.soldDate || "-") +
+              ")</option>"
+          )
+          .join("");
+
+      if (curPal) palSelect.value = curPal;
+      if (curExpPal) expSelect.value = curExpPal;
+      if (curEditPal) editSelect.value = curEditPal;
+      if (curRet && activeSalesForReturn.some((x) => x.id === curRet)) {
+        retSelect.value = curRet;
+      }
+    }
+
+    function formatBrandModel(brand, model) {
+      const b = (brand || "").trim();
+      const m = (model || "").trim();
+      if (b && m) return b + " " + m;
+      return b || m || "";
+    }
+
+    function renderPallets() {
+      const box = document.getElementById("palletsList");
+      if (!state.pallets.length) {
+        box.innerHTML = '<div class="meta">Brak zapisanych palet.</div>';
+        return;
+      }
+
+      box.innerHTML = state.pallets
+        .map((p) => {
+          const qty = Math.max(0, Math.round(parseNum(p.qty)));
+          const cost = parseNum(p.cost);
+          const baseUnitCost = qty > 0 ? cost / qty : 0;
+          const palExpenses = getPalletExpensesTotal(p.id);
+          const totalInvested = cost + palExpenses;
+
+          const palProducts = state.products.filter((pr) => pr.palletId === p.id);
+          const inStockQty = palProducts.reduce((s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))), 0);
+          const stockValue = palProducts.reduce(
+            (s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))) * parseNum(pr.price),
+            0
+          );
+
+          const soldLogsForPal = state.soldLogs.filter((s) => s.palletId === p.id && !s.returned);
+          const soldQty = soldLogsForPal.length;
+          const soldRevenue = soldLogsForPal.reduce((sum, s) => sum + parseNum(s.soldPrice), 0);
+
+          const diff = soldRevenue - totalInvested;
+          const pct = totalInvested > 0 ? Math.max(0, Math.min(100, (soldRevenue / totalInvested) * 100)) : 0;
+          const isDone = diff >= 0;
+          const unpackedQty = Math.min(qty, inStockQty + soldQty);
+          const unpackPct = qty > 0 ? Math.min(100, Math.round((unpackedQty / qty) * 100)) : 0;
+
+          return (
+            '<div class="item-card">' +
+            '<div class="item-top">' +
+            "<div>" +
+            '<div class="item-title">' +
+            escapeHtml(p.name) +
+            (p.supplier ? " • Skąd: " + escapeHtml(p.supplier) : "") +
+            "</div>" +
+            '<div class="meta">Data: ' +
+            escapeHtml(p.date || "-") +
+            " | Ilość: " +
+            qty +
+            " szt. (na stanie: " +
+            inStockQty +
+            " szt., aktywna sprzedaż: " +
+            soldQty +
+            " szt.)</div>" +
+            '<div style="margin-top:8px;">' +
+            '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">' +
+            "<span>Rozpakowane: <b>" +
+            unpackedQty +
+            "</b> / " +
+            qty +
+            " szt. (" +
+            unpackPct +
+            "%)</span>" +
+            "<span>Na magazynie: <b>" +
+            inStockQty +
+            "</b> szt.</span>" +
+            "</div>" +
+            '<div style="width:100%;height:8px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;">' +
+            '<div style="width:' +
+            unpackPct +
+            '%;height:100%;background:#22c55e;"></div>' +
+            "</div>" +
+            "</div>" +
+            '<div class="meta">Koszt 1 szt.: <strong>' +
+            fmtPLN(baseUnitCost) +
+            "</strong></div>" +
+            (p.notes ? '<div class="meta">Info / jak przyszła: ' + escapeHtml(p.notes) + "</div>" : "") +
+            "</div>" +
+            '<button class="btn btn-red btn-sm" onclick="deletePallet(\'' +
+            p.id +
+            '\')" type="button">Usuń</button>' +
+            "</div>" +
+            '<div class="meta" style="margin-top:8px;">' +
+            "Włożone: <strong>" +
+            fmtPLN(totalInvested) +
+            "</strong> (paleta " +
+            fmtPLN(cost) +
+            (palExpenses > 0 ? " + koszty palety " + fmtPLN(palExpenses) : "") +
+            ")" +
+            " | Sprzedane netto: <strong>" +
+            fmtPLN(soldRevenue) +
+            "</strong>" +
+            " | Zapas w cenach sprzedaży: <strong>" +
+            fmtPLN(stockValue) +
+            "</strong>" +
+            "</div>" +
+            '<div class="progress-wrap">' +
+            '<div class="progress-bar ' +
+            (isDone ? "done" : "") +
+            '" style="width:' +
+            pct.toFixed(1) +
+            '%"></div>' +
+            "</div>" +
+            '<div class="meta">' +
+            (isDone
+              ? '<span class="pos">Odrobione! Zysk na palecie: +' + fmtPLN(diff) + "</span>"
+              : '<span class="neg">Do odrobienia: ' + fmtPLN(Math.abs(diff)) + "</span> (" + pct.toFixed(0) + "%)") +
+            "</div>" +
+            "</div>"
+          );
+        })
+        .join("");
+    }
+
+    window.renderWarehouseAndSales = function () {
+      const q = (document.getElementById("searchProd").value || "").toLowerCase().trim();
+      const whBox = document.getElementById("warehouseList");
+      const salesBox = document.getElementById("activeSalesList");
+      const soldHistBox = document.getElementById("soldHistoryList");
+
+      const inWarehouse = state.products.filter((pr) => {
+        const st = Math.max(0, Math.round(parseNum(pr.stock)));
+        if (st <= 0) return false;
+        if (!q) return true;
+        return (
+          (pr.name || "").toLowerCase().includes(q) ||
+          (pr.code || "").toLowerCase().includes(q) ||
+          (pr.brand || "").toLowerCase().includes(q) ||
+          (pr.model || "").toLowerCase().includes(q) ||
+          (pr.desc || "").toLowerCase().includes(q)
+        );
+      });
+
+      const whSummaryBox = document.getElementById("warehouseSummary");
+      if (whSummaryBox) {
+        const whItemsCount = inWarehouse.length;
+        const whQtyTotal = inWarehouse.reduce(
+          (s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))),
+          0
+        );
+        const whCostTotal = inWarehouse.reduce(
+          (s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))) * parseNum(pr.unitCost ?? pr.cost ?? 0),
+          0
+        );
+        const whSellTotal = inWarehouse.reduce(
+          (s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))) * parseNum(pr.price ?? 0),
+          0
+        );
+        const whMarginTotal = whSellTotal - whCostTotal;
+        whSummaryBox.innerHTML =
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">' +
+          '<div class="mini-stat"><div class="ms-l">Pozycji na stanie</div><div class="ms-v">' + whItemsCount + "</div></div>" +
+          '<div class="mini-stat"><div class="ms-l">Sztuk na stanie</div><div class="ms-v">' + whQtyTotal + " szt.</div></div>" +
+          '<div class="mini-stat"><div class="ms-l">Wartość kosztowa</div><div class="ms-v">' + fmtPLN(whCostTotal) + "</div></div>" +
+          '<div class="mini-stat"><div class="ms-l">Wartość z marżą</div><div class="ms-v">' + fmtPLN(whSellTotal) + ' <span class="meta">(' + (whMarginTotal >= 0 ? "+" : "") + fmtPLN(whMarginTotal) + ")</span></div></div>" +
+          "</div>";
+      }
+
+      if (!inWarehouse.length) {
+        whBox.innerHTML = '<div class="meta">Brak produktów na stanie w magazynie.</div>';
+      } else {
+        whBox.innerHTML = inWarehouse
+          .map((pr) => {
+            const st = Math.max(0, Math.round(parseNum(pr.stock)));
+            const pal = state.pallets.find((p) => p.id === pr.palletId);
+            const brandModel = formatBrandModel(pr.brand, pr.model);
+            const unitMargin = parseNum(pr.price) - parseNum(pr.cost);
+            const stockProfit = st * unitMargin;
+            const chHtml = CHANNELS.map((ch) => {
+              const checked = Array.isArray(pr.channels) && pr.channels.includes(ch) ? "checked" : "";
+              return (
+                '<label class="chk">' +
+                '<input type="checkbox" ' +
+                checked +
+                " onchange=\"toggleChannel('" +
+                pr.id +
+                "', '" +
+                ch +
+                '\')" />' +
+                ch +
+                "</label>"
+              );
+            }).join("");
+
+            return (
+              '<div class="item-card">' +
+              '<div class="item-top" style="gap:10px;">' +
+              (pr.photo
+                ? '<img src="' +
+                  pr.photo +
+                  '" class="thumb" alt="Foto" onclick="openPhotoModal(this.src)" title="Kliknij aby powiększyć" />'
+                : "") +
+              '<div style="flex:1;">' +
+              '<div class="item-title">' +
+              escapeHtml(pr.name) +
+              (brandModel ? ' <span class="badge">' + escapeHtml(brandModel) + "</span>" : "") +
+              ' <span class="badge badge-stock">Stan: ' +
+              st +
+              " szt.</span>" +
+              (pr.listed ? ' <span class="badge badge-listed">W sprzedaży</span>' : "") +
+              "</div>" +
+              '<div class="meta">' +
+              (pr.code ? "SKU: <strong>" + escapeHtml(pr.code) + "</strong> | " : "") +
+              (pal ? "Paleta: " + escapeHtml(pal.name) : "") +
+              "</div>" +
+              '<div class="meta">' +
+              "Koszt 1 szt.: <strong>" +
+              fmtPLN(pr.cost) +
+              "</strong> | Rynkowa: <strong>" +
+              fmtPLN(pr.marketPrice) +
+              "</strong> | Twoja cena: <strong>" +
+              fmtPLN(pr.price) +
+              '</strong> | Zysk/szt.: <span class="' +
+              (unitMargin >= 0 ? "pos" : "neg") +
+              '">' +
+              (unitMargin >= 0 ? "+" : "") +
+              fmtPLN(unitMargin) +
+              "</span>" +
+              "</div>" +
+              '<div class="meta">' +
+              "Wartość stanu (" +
+              st +
+              " szt.): <strong>" +
+              fmtPLN(st * parseNum(pr.price)) +
+              '</strong> | Potencjalny zysk na stanie: <span class="' +
+              (stockProfit >= 0 ? "pos" : "neg") +
+              '">' +
+              (stockProfit >= 0 ? "+" : "") +
+              fmtPLN(stockProfit) +
+              "</span>" +
+              "</div>" +
+              (pr.desc ? '<div class="meta">Info: ' + escapeHtml(pr.desc) + "</div>" : "") +
+              "</div>" +
+              "</div>" +
+              '<div class="channels">' +
+              chHtml +
+              "</div>" +
+              '<div class="row-actions">' +
+              '<button class="btn btn-primary btn-sm" onclick="openEditModal(\'' +
+              pr.id +
+              '\')" type="button">Karta / Edytuj</button>' +
+              '<button class="btn btn-amber btn-sm" onclick="sendToSales(\'' +
+              pr.id +
+              '\')" type="button">Do sprzedaży</button>' +
+              '<button class="btn btn-green btn-sm" onclick="sellOneUnit(\'' +
+              pr.id +
+              '\')" type="button">Sprzedaj</button>' +
+              '<button class="btn btn-red btn-sm" onclick="deleteProduct(\'' +
+              pr.id +
+              '\')" type="button">Usuń</button>' +
+              "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+
+      const activeSales = state.products.filter((pr) => {
+        const st = Math.max(0, Math.round(parseNum(pr.stock)));
+        const hasCh = Array.isArray(pr.channels) && pr.channels.length > 0;
+        return st > 0 && (pr.listed || hasCh);
+      });
+
+      if (!activeSales.length) {
+        salesBox.innerHTML = '<div class="meta">Brak aktywnych produktów w zakładce Sprzedaż.</div>';
+      } else {
+        salesBox.innerHTML = activeSales
+          .map((pr) => {
+            const chText = pr.channels && pr.channels.length ? pr.channels.join(", ") : "Brak kanału";
+            const brandModel = formatBrandModel(pr.brand, pr.model);
+            return (
+              '<div class="item-card">' +
+              '<div class="item-top" style="gap:10px;">' +
+              (pr.photo
+                ? '<img src="' + pr.photo + '" class="thumb" alt="Foto" onclick="openPhotoModal(this.src)" />'
+                : "") +
+              '<div style="flex:1;">' +
+              '<div class="item-title">' +
+              escapeHtml(pr.name) +
+              (brandModel ? ' <span class="badge">' + escapeHtml(brandModel) + "</span>" : "") +
+              ' <span class="badge badge-listed">Dostępne: ' +
+              pr.stock +
+              " szt.</span>" +
+              "</div>" +
+              '<div class="meta">' +
+              (pr.code ? "SKU: <strong>" + escapeHtml(pr.code) + "</strong> | " : "") +
+              "Cena: <strong>" +
+              fmtPLN(pr.price) +
+              "</strong> | Koszt 1 szt.: " +
+              fmtPLN(pr.cost) +
+              " | Kanały: <strong>" +
+              escapeHtml(chText) +
+              "</strong>" +
+              "</div>" +
+              (pr.desc ? '<div class="meta">Info: ' + escapeHtml(pr.desc) + "</div>" : "") +
+              "</div>" +
+              "</div>" +
+              '<div class="row-actions">' +
+              '<button class="btn btn-green btn-sm" onclick="sellOneUnit(\'' +
+              pr.id +
+              '\')" type="button">Sprzedaj</button>' +
+              '<button class="btn btn-primary btn-sm" onclick="openEditModal(\'' +
+              pr.id +
+              '\')" type="button">Karta / Edytuj</button>' +
+              "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+
+      if (!state.soldLogs.length) {
+        soldHistBox.innerHTML = '<div class="meta">Brak zarejestrowanych sprzedaży.</div>';
+      } else {
+        soldHistBox.innerHTML = state.soldLogs
+          .map((s) => {
+            const profit = parseNum(s.soldPrice) - parseNum(s.cost);
+            const brandModel = formatBrandModel(s.brand, s.model);
+            return (
+              '<div class="item-card">' +
+              '<div class="item-top">' +
+              "<div>" +
+              '<div class="item-title">' +
+              escapeHtml(s.name) +
+              (brandModel ? ' <span class="badge">' + escapeHtml(brandModel) + "</span>" : "") +
+              (s.returned
+                ? ' <span class="badge badge-returned">Zwrócone</span>'
+                : ' <span class="badge">1 szt.</span>') +
+              "</div>" +
+              '<div class="meta">' +
+              (s.code ? "SKU: " + escapeHtml(s.code) + " | " : "") +
+              "Sprzedano za: <strong>" +
+              fmtPLN(s.soldPrice) +
+              "</strong> | Koszt: " +
+              fmtPLN(s.cost) +
+              ' | Zysk: <span class="' +
+              (profit >= 0 ? "pos" : "neg") +
+              '">' +
+              (profit >= 0 ? "+" : "") +
+              fmtPLN(profit) +
+              "</span>" +
+              "</div>" +
+              '<div class="meta">Kanał: <strong>' +
+              escapeHtml(s.soldChannel || "-") +
+              "</strong> | Data sprzedaży: " +
+              escapeHtml(s.soldDate || "-") +
+              (s.returned ? " | Data zwrotu: " + escapeHtml(s.returnDate || "-") : "") +
+              "</div>" +
+              "</div>" +
+              (!s.returned
+                ? '<button class="btn btn-amber btn-sm" onclick="prepareReturnForSale(\'' +
+                  s.id +
+                  '\')" type="button">Przyjmij zwrot</button>'
+                : "") +
+              "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+    };
+
+    function renderReturns() {
+      const box = document.getElementById("returnsList");
+      if (!state.returns.length) {
+        box.innerHTML = '<div class="meta">Brak zarejestrowanych zwrotów.</div>';
+        return;
+      }
+
+      box.innerHTML = state.returns
+        .map((r) => {
+          const brandModel = formatBrandModel(r.brand, r.model);
+          return (
+            '<div class="item-card">' +
+            '<div class="item-top">' +
+            "<div>" +
+            '<div class="item-title">' +
+            escapeHtml(r.name) +
+            (brandModel ? ' <span class="badge">' + escapeHtml(brandModel) + "</span>" : "") +
+            ' <span class="badge badge-returned">Zwrot: ' +
+            fmtPLN(r.refundAmount) +
+            "</span>" +
+            "</div>" +
+            '<div class="meta">Data zwrotu: ' +
+            escapeHtml(r.retDate || "-") +
+            " | Kanał sprzedaży: " +
+            escapeHtml(r.soldChannel || "-") +
+            " | Stan: <strong>" +
+            escapeHtml(r.condition || "-") +
+            "</strong></div>" +
+            '<div class="meta">' +
+            (r.restocked ? '<span class="pos">+1 szt. wróciła na magazyn</span>' : '<span class="warn">Bez zwrotu na stan magazynowy</span>') +
+            (r.reason ? " | Powód: " + escapeHtml(r.reason) : "") +
+            "</div>" +
+            "</div>" +
+            '<button class="btn btn-red btn-sm" onclick="deleteReturn(\'' +
+            r.id +
+            '\')" type="button">Cofnij / Usuń</button>' +
+            "</div>" +
+            "</div>"
+          );
+        })
+        .join("");
+    }
+
+    function renderExpenses() {
+      const box = document.getElementById("expensesList");
+      if (!state.expenses.length) {
+        box.innerHTML = '<div class="meta">Brak zapisanych kosztów.</div>';
+        return;
+      }
+
+      box.innerHTML = state.expenses
+        .map((e) => {
+          const isPallet = e.type === "pallet";
+          const pal = isPallet ? state.pallets.find((p) => p.id === e.palletId) : null;
+          return (
+            '<div class="item-card">' +
+            '<div class="item-top">' +
+            "<div>" +
+            '<div class="item-title">' +
+            escapeHtml(e.title) +
+            " — " +
+            fmtPLN(e.amount) +
+            " " +
+            (isPallet
+              ? '<span class="badge badge-pallet">Koszt do palety: ' + escapeHtml(pal ? pal.name : "Paleta") + "</span>"
+              : '<span class="badge badge-general">Koszt ogólny</span>') +
+            "</div>" +
+            '<div class="meta">Kategoria: <strong>' +
+            escapeHtml(e.category || "Inny koszt") +
+            "</strong> | Data: " +
+            escapeHtml(e.date || "-") +
+            "</div>" +
+            "</div>" +
+            '<button class="btn btn-red btn-sm" onclick="deleteExpense(\'' +
+            e.id +
+            '\')" type="button">Usuń</button>' +
+            "</div>" +
+            "</div>"
+          );
+        })
+        .join("");
+    }
+
+    function renderReports() {
+      const activeSalesInPeriod = state.soldLogs.filter((s) => !s.returned && inPeriod(s.soldDate, currentPeriod));
+      const returnsInPeriod = state.returns.filter((r) => inPeriod(r.retDate, currentPeriod));
+      const expensesInPeriod = state.expenses.filter((e) => inPeriod(e.date, currentPeriod));
+
+      const rev = activeSalesInPeriod.reduce((sum, s) => sum + parseNum(s.soldPrice), 0);
+      const cogs = activeSalesInPeriod.reduce((sum, s) => sum + parseNum(s.cost), 0);
+      const refunds = returnsInPeriod.reduce((sum, r) => sum + parseNum(r.refundAmount), 0);
+      const periodExp = expensesInPeriod.reduce((sum, e) => sum + parseNum(e.amount), 0);
+      const netPeriodProfit = rev - refunds - cogs - periodExp;
+
+      document.getElementById("periodKpis").innerHTML =
+        '<div class="kpi"><div class="k-label">Sprzedane sztuki (aktywne)</div><div class="k-val">' +
+        activeSalesInPeriod.length +
+        " szt.</div></div>" +
+        '<div class="kpi"><div class="k-label">Przychód (po zwrotach: -' +
+        fmtPLN(refunds) +
+        ')</div><div class="k-val">' +
+        fmtPLN(rev - refunds) +
+        "</div></div>" +
+        '<div class="kpi"><div class="k-label">Koszt towaru + koszty okresu</div><div class="k-val">' +
+        fmtPLN(cogs + periodExp) +
+        '</div></div>' +
+        '<div class="kpi"><div class="k-label">Zysk na czysto w okresie</div><div class="k-val ' +
+        (netPeriodProfit >= 0 ? "pos" : "neg") +
+        '">' +
+        (netPeriodProfit >= 0 ? "+" : "") +
+        fmtPLN(netPeriodProfit) +
+        "</div></div>";
+
+      const chMap = {};
+      CHANNELS.forEach((c) => (chMap[c] = { count: 0, sum: 0 }));
+      activeSalesInPeriod.forEach((s) => {
+        const ch = s.soldChannel || "Targ";
+        if (!chMap[ch]) chMap[ch] = { count: 0, sum: 0 };
+        chMap[ch].count += 1;
+        chMap[ch].sum += parseNum(s.soldPrice);
+      });
+
+      document.getElementById("channelBreakdown").innerHTML =
+        Object.entries(chMap)
+          .filter(([, v]) => v.count > 0)
+          .map(
+            ([k, v]) =>
+              '<div class="meta">• <strong>' + escapeHtml(k) + "</strong>: " + v.count + " szt. (" + fmtPLN(v.sum) + ")</div>"
+          )
+          .join("") || '<div class="meta">Brak aktywnej sprzedaży w wybranym okresie.</div>';
+
+      const palletsCost = state.pallets.reduce((s, p) => s + parseNum(p.cost), 0);
+      const generalExpTotal = state.expenses
+        .filter((e) => e.type !== "pallet")
+        .reduce((s, e) => s + parseNum(e.amount), 0);
+      const palletExpTotal = state.expenses
+        .filter((e) => e.type === "pallet")
+        .reduce((s, e) => s + parseNum(e.amount), 0);
+      const extraCostTotal = generalExpTotal + palletExpTotal;
+
+      const grossSold = state.soldLogs
+        .filter((s) => !s.returned)
+        .reduce((s, item) => s + parseNum(item.soldPrice), 0);
+      const totalRefunds = state.returns.reduce((s, r) => s + parseNum(r.refundAmount), 0);
+      const netRevenue = grossSold - totalRefunds;
+
+      const totalOutflow = palletsCost + extraCostTotal + totalRefunds;
+      const netBalance = grossSold - totalOutflow;
+
+      const stockUnits = state.products.reduce((s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))), 0);
+      const stockRetailValue = state.products.reduce(
+        (s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))) * parseNum(pr.price),
+        0
+      );
+
+      document.getElementById("totalKpis").innerHTML =
+        '<div class="kpi"><div class="k-label">Przychód netto (po zwrotach)</div><div class="k-val">' +
+        fmtPLN(netRevenue) +
+        "</div></div>" +
+        '<div class="kpi"><div class="k-label">Zakup palet + koszty (' +
+        fmtPLN(generalExpTotal) +
+        " ogólne / " +
+        fmtPLN(palletExpTotal) +
+        ' palety)</div><div class="k-val">' +
+        fmtPLN(palletsCost + extraCostTotal) +
+        "</div></div>" +
+        '<div class="kpi"><div class="k-label">Bilans ogólny (po wszystkich kosztach)</div><div class="k-val ' +
+        (netBalance >= 0 ? "pos" : "neg") +
+        '">' +
+        (netBalance >= 0 ? "+" : "") +
+        fmtPLN(netBalance) +
+        "</div></div>" +
+        '<div class="kpi"><div class="k-label">Magazyn (szt. / wartość)</div><div class="k-val">' +
+        stockUnits +
+        " szt. (" +
+        fmtPLN(stockRetailValue) +
+        ")</div></div>";
+
+      const catMap = {};
+      state.expenses.forEach((e) => {
+        const cat = e.category || "Inny koszt";
+        catMap[cat] = (catMap[cat] || 0) + parseNum(e.amount);
+      });
+
+      const catEntries = Object.entries(catMap);
+      document.getElementById("expenseCategoryBreakdown").innerHTML = catEntries.length
+        ? '<div class="meta"><strong>Rozbicie kosztów wg kategorii:</strong> ' +
+          catEntries.map(([c, val]) => escapeHtml(c) + ": <strong>" + fmtPLN(val) + "</strong>").join(" • ") +
+          "</div>"
+        : "";
+    }
+
+    /* KOPIA ZAPASOWA JSON */
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "restart-system-kopia-" + todayStr() + ".json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importFile").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || !Array.isArray(parsed.pallets) || !Array.isArray(parsed.products)) {
+            showToast("Nieprawidłowy plik kopii!");
+            return;
+          }
+          state = {
+            pallets: parsed.pallets,
+            products: parsed.products,
+            soldLogs: Array.isArray(parsed.soldLogs) ? parsed.soldLogs : [],
+            returns: Array.isArray(parsed.returns) ? parsed.returns : [],
+            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+            updatedAt: Date.now()
+          };
+          saveState();
+          renderAll();
+          showToast("Wczytano kopię zapasową");
+        } catch (err) {
+          showToast("Błąd odczytu pliku JSON");
+        }
       };
+      reader.readAsText(file);
+    });
 
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      state = emptyData();
+      saveState();
+      renderAll();
+      showToast("Wyczyszczono dane biznesowe");
+    });
 
-      document.addEventListener("DOMContentLoaded", () => {
-        if (!window.ZXing) return;
+    /* SKANER EAN */
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!window.ZXing) return;
 
-        const eanReader = new ZXing.BrowserMultiFormatReader();
-        const eanInputEl = document.getElementById("eanInput");
-        const eanCamWrap = document.getElementById("eanCameraWrap");
-        const eanVideoEl = document.getElementById("eanVideoPreview");
-        const eanInfoBox = document.getElementById("eanInfoBox");
-        const eanInfoContent = document.getElementById("eanInfoContent");
+      const eanReader = new ZXing.BrowserMultiFormatReader();
+      const eanInputEl = document.getElementById("eanInput");
+      const eanCamWrap = document.getElementById("eanCameraWrap");
+      const eanVideoEl = document.getElementById("eanVideoPreview");
+      const eanInfoBox = document.getElementById("eanInfoBox");
+      const eanInfoContent = document.getElementById("eanInfoContent");
 
-        async function fetchProductByEan(ean) {
-          try {
-            const r1 = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
-            if (r1.ok) {
-              const d1 = await r1.json();
-              if (d1 && d1.status === 1 && d1.product) {
-                const p = d1.product;
-                const title = p.product_name_pl || p.product_name || p.generic_name || "";
-                const brand = p.brands || "";
-                const qty = p.quantity || "";
-                const img = p.image_front_small_url || p.image_url || "";
-                if (title || brand) {
-                  return {
-                    title: [brand, title].filter(Boolean).join(" - "),
-                    desc: [qty, p.categories].filter(Boolean).join(" | "),
-                    price: "",
-                    img,
-                    source: "OpenFoodFacts"
-                  };
-                }
-              }
-            }
-          } catch (_) { }
-
-          try {
-            const r2 = await fetch(`https://world.openbeautyfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
-            if (r2.ok) {
-              const d2 = await r2.json();
-              if (d2 && d2.status === 1 && d2.product) {
-                const p = d2.product;
-                const title = p.product_name_pl || p.product_name || "";
-                const brand = p.brands || "";
-                const qty = p.quantity || "";
-                const img = p.image_front_small_url || p.image_url || "";
-                if (title || brand) {
-                  return {
-                    title: [brand, title].filter(Boolean).join(" - "),
-                    desc: [qty, p.categories].filter(Boolean).join(" | "),
-                    price: "",
-                    img,
-                    source: "OpenBeautyFacts"
-                  };
-                }
-              }
-            }
-          } catch (_) { }
-
-          try {
-            const r3 = await fetch(`https://api.upcitemdb.com/prod/trial/lookup?upc=${encodeURIComponent(ean)}`);
-            if (r3.ok) {
-              const d3 = await r3.json();
-              const item = d3?.items?.[0];
-              if (item && (item.title || item.description || item.lowest_recorded_price)) {
+      async function fetchProductByEan(ean) {
+        try {
+          const r1 = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
+          if (r1.ok) {
+            const d1 = await r1.json();
+            if (d1 && d1.status === 1 && d1.product) {
+              const p = d1.product;
+              const title = p.product_name_pl || p.product_name || p.generic_name || "";
+              const brand = p.brands || "";
+              const qty = p.quantity || "";
+              const img = p.image_front_small_url || p.image_url || "";
+              if (title || brand) {
                 return {
-                  title: item.title || item.brand || "",
-                  desc: item.description || [item.brand, item.model, item.color].filter(Boolean).join(" | "),
-                  price: item.lowest_recorded_price || item.highest_recorded_price || "",
-                  img: item.images?.[0] || "",
-                  source: "UPCitemdb"
+                  title: [brand, title].filter(Boolean).join(" - "),
+                  desc: [qty, p.categories].filter(Boolean).join(" | "),
+                  price: "",
+                  img,
+                  source: "OpenFoodFacts"
                 };
               }
             }
-          } catch (_) { }
-
-          return null;
-        }
-
-        async function showEanInfo(rawCode) {
-          const ean = String(rawCode || "").replace(/\s+/g, "").trim();
-          if (!ean || !eanInfoBox || !eanInfoContent) return;
-
-          if (eanInputEl) eanInputEl.value = ean;
-          eanInfoBox.style.display = "block";
-          eanInfoContent.innerHTML = `<div>Skanuję i szukam w sieci kodu <strong>${ean}</strong>...</div>`;
-
-          const info = await fetchProductByEan(ean);
-
-          if (!info) {
-            eanInfoContent.innerHTML = `
-        <div><strong>EAN:</strong> ${ean}</div>
-        <div style="margin-top:4px;">Brak wpisu dla tego kodu w otwartych bazach EAN.</div>
-      `;
-            return;
           }
+        } catch (_) {}
 
-          const nameField = document.getElementById("prodName");
-          const descField = document.getElementById("prodDesc");
-          const marketPriceField = document.getElementById("prodMarketPrice");
-
-          eanInfoContent.innerHTML = `
-      <div><strong>${info.title || "Produkt"}</strong> <span style="opacity:0.7;">(${info.source})</span></div>
-      ${info.desc ? `<div style="margin-top:4px;">${info.desc}</div>` : ""}
-      ${info.price ? `<div style="margin-top:4px;"><strong>Cena orientacyjna:</strong> ${info.price}</div>` : `<div style="margin-top:4px; opacity:0.75;">Brak ceny w bazie</div>`}
-      ${info.img ? `<img src="${info.img}" alt="" style="max-width:110px; max-height:110px; margin-top:6px; border-radius:6px; display:block;" />` : ""}
-      <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn" id="btnUseEanData">Wstaw do pól</button>
-        <button type="button" class="btn" id="btnHideEanData">Zamknij</button>
-      </div>
-    `;
-
-          document.getElementById("btnUseEanData")?.addEventListener("click", () => {
-            if (nameField && info.title) {
-              nameField.value = info.title;
-              nameField.dispatchEvent(new Event("input"));
-            }
-            if (descField && info.desc) {
-              descField.value = info.desc;
-              descField.dispatchEvent(new Event("input"));
-            }
-            if (marketPriceField && info.price) {
-              marketPriceField.value = info.price;
-              marketPriceField.dispatchEvent(new Event("input"));
-            }
-            eanInfoBox.style.display = "none";
-          });
-
-          document.getElementById("btnHideEanData")?.addEventListener("click", () => {
-            eanInfoBox.style.display = "none";
-          });
-        }
-
-        function setEanValue(rawCode) {
-          const code = (rawCode || "").replace(/\s+/g, "").trim();
-          if (!code || !eanInputEl) return;
-          eanInputEl.value = code;
-          eanInputEl.dispatchEvent(new Event("input"));
-          showEanInfo(code);
-        }
-
-        document.getElementById("eanPhotoFile")?.addEventListener("change", async (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          const imgUrl = URL.createObjectURL(file);
-          try {
-            const res = await eanReader.decodeFromImageUrl(imgUrl);
-            setEanValue(res.getText());
-          } catch {
-            alert("Nie udało się odczytać EAN ze zdjęcia. Spróbuj wyraźniej lub użyj skanowania na żywo.");
-          } finally {
-            URL.revokeObjectURL(imgUrl);
-            e.target.value = "";
-          }
-        });
-
-        document.getElementById("btnScanEanLive")?.addEventListener("click", async () => {
-          if (!eanCamWrap || !eanVideoEl) return;
-          eanCamWrap.style.display = "block";
-          try {
-            await eanReader.decodeFromVideoDevice(null, eanVideoEl, (res) => {
-              if (res) {
-                setEanValue(res.getText());
-                eanReader.reset();
-                eanCamWrap.style.display = "none";
+        try {
+          const r2 = await fetch(`https://world.openbeautyfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
+          if (r2.ok) {
+            const d2 = await r2.json();
+            if (d2 && d2.status === 1 && d2.product) {
+              const p = d2.product;
+              const title = p.product_name_pl || p.product_name || "";
+              const brand = p.brands || "";
+              const qty = p.quantity || "";
+              const img = p.image_front_small_url || p.image_url || "";
+              if (title || brand) {
+                return {
+                  title: [brand, title].filter(Boolean).join(" - "),
+                  desc: [qty, p.categories].filter(Boolean).join(" | "),
+                  price: "",
+                  img,
+                  source: "OpenBeautyFacts"
+                };
               }
-            });
-          } catch {
-            alert("Nie udało się uruchomić kamery (sprawdź uprawnienia i HTTPS).");
-            eanCamWrap.style.display = "none";
-          }
-        });
-
-        document.getElementById("btnCloseEanCam")?.addEventListener("click", () => {
-          eanReader.reset();
-          if (eanCamWrap) eanCamWrap.style.display = "none";
-        });
-
-        document.getElementById("btnLookupEanHere")?.addEventListener("click", () => {
-          const code = (eanInputEl?.value || "").trim();
-          if (!code) {
-            alert("Najpierw wpisz lub zeskanuj kod EAN.");
-            return;
-          }
-          showEanInfo(code);
-        });
-      });
-  </script>
-  <script>
-      window.sellOneUnit = function (prodId) {
-        const prod = state.products.find((p) => p.id === prodId);
-        if (!prod) return;
-        const avail = Math.max(0, Math.round(parseNum(prod.stock)));
-        if (avail <= 0) {
-          showToast("Brak sztuk na stanie!");
-          return;
-        }
-
-        const qtyEntered = prompt(
-          "Ile sztuk sprzedajesz? (" + prod.name + ", dostępne: " + avail + " szt.)",
-          "1"
-        );
-        if (qtyEntered === null) return;
-        const qty = Math.round(parseNum(qtyEntered));
-        if (!qty || qty < 1) {
-          showToast("Podaj poprawną liczbę sztuk (min. 1).");
-          return;
-        }
-        if (qty > avail) {
-          showToast("Za mało sztuk na stanie! Dostępne: " + avail + " szt.");
-          return;
-        }
-
-        const defaultUnit = prod.price > 0 ? prod.price : prod.marketPrice;
-        const defaultTotal = defaultUnit ? (defaultUnit * qty).toFixed(2) : "";
-        const entered = prompt(
-          "Sprzedaż " + qty + " szt. (" + prod.name + ", zostało po sprzedaży: " + (avail - qty) + " szt.).\nJaka łączna kwota za wszystkie " + qty + " szt.?",
-          defaultTotal
-        );
-        if (entered === null) return;
-        const totalSold = parseNum(entered);
-        const unitSoldPrice = qty > 0 ? totalSold / qty : totalSold;
-
-        const channelChoice = prompt(
-          "Gdzie sprzedano? Wpisz:\nShopify, Allegro, OLX, Vinted, Facebook lub Targ",
-          prod.channels && prod.channels[0] ? prod.channels[0] : "Targ"
-        );
-        if (channelChoice === null) return;
-        const soldChannel = channelChoice.trim() || "Targ";
-
-        prod.stock = avail - qty;
-        if (prod.stock <= 0) {
-          prod.stock = 0;
-          prod.listed = false;
-        }
-
-        for (let i = 0; i < qty; i++) {
-          state.soldLogs.unshift({
-            id: uid(),
-            productId: prod.id,
-            palletId: prod.palletId || "",
-            name: prod.name,
-            code: prod.code || "",
-            brand: prod.brand || "",
-            model: prod.model || "",
-            cost: parseNum(prod.cost),
-            soldPrice: unitSoldPrice,
-            soldChannel,
-            soldDate: todayStr(),
-            returned: false
-          });
-        }
-
-        saveState();
-        renderAll();
-
-        if (prod.stock === 0) {
-          showToast("Sprzedano ostatnie sztuki — zdjęto ze sprzedaży");
-        } else {
-          showToast("Sprzedano " + qty + " szt. — zostało: " + prod.stock + " szt.");
-        }
-      };
-
-      /* ZWROTY */
-      window.prepareReturnForSale = function (saleId) {
-        switchTab("tab-zwroty");
-        const sel = document.getElementById("retSaleSelect");
-        if (sel) {
-          sel.value = saleId;
-          window.syncReturnAmountFromSale();
-        }
-      };
-
-      window.syncReturnAmountFromSale = function () {
-        const saleId = document.getElementById("retSaleSelect").value;
-        const sale = state.soldLogs.find((s) => s.id === saleId);
-        if (sale) {
-          document.getElementById("retAmount").value = parseNum(sale.soldPrice).toFixed(2);
-        }
-      };
-
-      document.getElementById("addReturnBtn").addEventListener("click", () => {
-        const saleId = document.getElementById("retSaleSelect").value;
-        const sale = state.soldLogs.find((s) => s.id === saleId);
-        if (!sale) {
-          showToast("Wybierz sprzedaż, której dotyczy zwrot!");
-          return;
-        }
-        if (sale.returned) {
-          showToast("Ta sprzedaż została już oznaczona jako zwrócona");
-          return;
-        }
-
-        const refundAmount = parseNum(document.getElementById("retAmount").value);
-        const retDate = document.getElementById("retDate").value || todayStr();
-        const condition = document.getElementById("retCondition").value;
-        const reason = document.getElementById("retReason").value.trim();
-        const restock = document.getElementById("retRestockChk").checked;
-
-        sale.returned = true;
-        sale.refundAmount = refundAmount;
-        sale.returnDate = retDate;
-
-        let prod = state.products.find((p) => p.id === sale.productId);
-        if (!prod && restock) {
-          prod = {
-            id: sale.productId || uid(),
-            palletId: sale.palletId || "",
-            code: sale.code || "",
-            name: sale.name,
-            brand: sale.brand || "",
-            model: sale.model || "",
-            stock: 0,
-            cost: parseNum(sale.cost),
-            marketPrice: parseNum(sale.soldPrice),
-            price: parseNum(sale.soldPrice),
-            desc: "Przywrócone ze zwrotu",
-            photo: "",
-            channels: [],
-            listed: false
-          };
-          state.products.unshift(prod);
-        }
-
-        if (prod && restock) {
-          prod.stock = Math.max(0, Math.round(parseNum(prod.stock))) + 1;
-          if (Array.isArray(prod.channels) && prod.channels.length > 0) {
-            prod.listed = true;
-          }
-        }
-
-        state.returns.unshift({
-          id: uid(),
-          saleId: sale.id,
-          productId: sale.productId || "",
-          palletId: sale.palletId || "",
-          name: sale.name,
-          code: sale.code || "",
-          brand: sale.brand || "",
-          model: sale.model || "",
-          originalPrice: parseNum(sale.soldPrice),
-          refundAmount,
-          cost: parseNum(sale.cost),
-          soldChannel: sale.soldChannel || "-",
-          retDate,
-          condition,
-          reason,
-          restocked: restock
-        });
-
-        saveState();
-        document.getElementById("retReason").value = "";
-        renderAll();
-        showToast("Zwrot zarejestrowany" + (restock ? " — +1 szt. wróciła na magazyn" : ""));
-      });
-
-      window.deleteReturn = function (retId) {
-        const ret = state.returns.find((r) => r.id === retId);
-        if (ret && ret.saleId) {
-          const sale = state.soldLogs.find((s) => s.id === ret.saleId);
-          if (sale) {
-            sale.returned = false;
-            delete sale.refundAmount;
-            delete sale.returnDate;
-          }
-          if (ret.restocked && ret.productId) {
-            const prod = state.products.find((p) => p.id === ret.productId);
-            if (prod && Math.round(parseNum(prod.stock)) > 0) {
-              prod.stock = Math.round(parseNum(prod.stock)) - 1;
-              if (prod.stock === 0) prod.listed = false;
             }
           }
-        }
-        state.returns = state.returns.filter((r) => r.id !== retId);
-        saveState();
-        renderAll();
-        showToast("Usunięto wpis zwrotu");
-      };
+        } catch (_) {}
 
-      /* KOSZTY (OGÓLNE vs DO PALETY) */
-      window.toggleExpensePalletField = function () {
-        const type = document.getElementById("expType").value;
-        const wrap = document.getElementById("expPalletWrap");
-        wrap.style.display = type === "pallet" ? "block" : "none";
-      };
+        try {
+          const r3 = await fetch(`https://api.upcitemdb.com/prod/trial/lookup?upc=${encodeURIComponent(ean)}`);
+          if (r3.ok) {
+            const d3 = await r3.json();
+            const item = d3?.items?.[0];
+            if (item && (item.title || item.description || item.lowest_recorded_price)) {
+              return {
+                title: item.title || item.brand || "",
+                desc: item.description || [item.brand, item.model, item.color].filter(Boolean).join(" | "),
+                price: item.lowest_recorded_price || item.highest_recorded_price || "",
+                img: item.images?.[0] || "",
+                source: "UPCitemdb"
+              };
+            }
+          }
+        } catch (_) {}
 
-      document.getElementById("addExpenseBtn").addEventListener("click", () => {
-        const type = document.getElementById("expType").value;
-        const category = document.getElementById("expCategory").value;
-        const title = document.getElementById("expTitle").value.trim();
-        const amount = parseNum(document.getElementById("expAmount").value);
-        const date = document.getElementById("expDate").value || todayStr();
-        const palletId = type === "pallet" ? document.getElementById("expPallet").value || "" : "";
-
-        if (amount <= 0) {
-          showToast("Wpisz kwotę kosztu!");
-          return;
-        }
-        if (type === "pallet" && !palletId) {
-          showToast("Wybierz paletę, do której przypisujesz koszt!");
-          return;
-        }
-
-        const finalTitle = title || category;
-        state.expenses.unshift({
-          id: uid(),
-          type,
-          category,
-          title: finalTitle,
-          amount,
-          date,
-          palletId
-        });
-
-        saveState();
-        document.getElementById("expTitle").value = "";
-        document.getElementById("expAmount").value = "";
-        renderAll();
-        showToast(type === "pallet" ? "Dodano koszt do palety" : "Dodano koszt ogólny");
-      });
-
-      window.deleteProduct = function (prodId) {
-        state.products = state.products.filter((p) => p.id !== prodId);
-        saveState();
-        renderAll();
-        showToast("Usunięto produkt");
-      };
-
-      window.deletePallet = function (palId) {
-        state.pallets = state.pallets.filter((p) => p.id !== palId);
-        saveState();
-        renderAll();
-        showToast("Usunięto paletę");
-      };
-
-      window.deleteExpense = function (expId) {
-        state.expenses = state.expenses.filter((e) => e.id !== expId);
-        saveState();
-        renderAll();
-        showToast("Usunięto koszt");
-      };
-
-      /* FINANSE I OKRESY */
-      document.querySelectorAll(".period-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".period-btn").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          currentPeriod = btn.dataset.period;
-          renderReports();
-        });
-      });
-
-      function inPeriod(dateStr, period) {
-        if (period === "all") return true;
-        if (!dateStr) return false;
-        const d = new Date(dateStr + "T12:00:00");
-        const now = new Date();
-        const diffDays = (now - d) / (1000 * 60 * 60 * 24);
-        if (period === "day") return dateStr === todayStr();
-        if (period === "week") return diffDays >= -1 && diffDays <= 7;
-        if (period === "month") return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-        return true;
+        return null;
       }
 
-      function renderSelects() {
-        const palSelect = document.getElementById("prodPallet");
-        const expSelect = document.getElementById("expPallet");
-        const editSelect = document.getElementById("editPallet");
-        const retSelect = document.getElementById("retSaleSelect");
+      async function showEanInfo(rawCode) {
+        const ean = String(rawCode || "").replace(/\s+/g, "").trim();
+        if (!ean || !eanInfoBox || !eanInfoContent) return;
 
-        const curPal = palSelect.value;
-        const curExpPal = expSelect.value;
-        const curEditPal = editSelect.value;
-        const curRet = retSelect.value;
+        if (eanInputEl) eanInputEl.value = ean;
+        eanInfoBox.style.display = "block";
+        eanInfoContent.innerHTML = `<div>Skanuję i szukam w sieci kodu <strong>${ean}</strong>...</div>`;
 
-        const palOptions =
-          '<option value="">-- Bez palety --</option>' +
-          state.pallets
-            .map(
-              (p) =>
-                '<option value="' +
-                escapeHtml(p.id) +
-                '">' +
-                escapeHtml(p.name) +
-                " (" +
-                fmtPLN(getPalletUnitCost(p, false)) +
-                "/szt.)</option>"
-            )
-            .join("");
+        const info = await fetchProductByEan(ean);
 
-        palSelect.innerHTML = palOptions;
-        editSelect.innerHTML = palOptions;
-
-        expSelect.innerHTML =
-          '<option value="">-- Wybierz paletę --</option>' +
-          state.pallets
-            .map((p) => '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + "</option>")
-            .join("");
-
-        const activeSalesForReturn = state.soldLogs.filter((s) => !s.returned);
-        retSelect.innerHTML =
-          '<option value="">-- Wybierz sprzedaż do zwrotu --</option>' +
-          activeSalesForReturn
-            .map(
-              (s) =>
-                '<option value="' +
-                escapeHtml(s.id) +
-                '">' +
-                escapeHtml(s.name) +
-                " • " +
-                fmtPLN(s.soldPrice) +
-                " • " +
-                escapeHtml(s.soldChannel || "-") +
-                " (" +
-                escapeHtml(s.soldDate || "-") +
-                ")</option>"
-            )
-            .join("");
-
-        if (curPal) palSelect.value = curPal;
-        if (curExpPal) expSelect.value = curExpPal;
-        if (curEditPal) editSelect.value = curEditPal;
-        if (curRet && activeSalesForReturn.some((x) => x.id === curRet)) {
-          retSelect.value = curRet;
-        }
-      }
-
-      function formatBrandModel(brand, model) {
-        const b = (brand || "").trim();
-        const m = (model || "").trim();
-        if (b && m) return b + " " + m;
-        return b || m || "";
-      }
-
-      function renderPallets() {
-        const box = document.getElementById("palletsList");
-        if (!state.pallets.length) {
-          box.innerHTML = '<div class="meta">Brak zapisanych palet.</div>';
+        if (!info) {
+          eanInfoContent.innerHTML = `
+            <div><strong>EAN:</strong> ${ean}</div>
+            <div style="margin-top:4px;">Brak wpisu dla tego kodu w otwartych bazach EAN.</div>
+          `;
           return;
         }
 
-        box.innerHTML = state.pallets
-          .map((p) => {
-            const qty = Math.max(0, Math.round(parseNum(p.qty)));
-            const cost = parseNum(p.cost);
-            const baseUnitCost = qty > 0 ? cost / qty : 0;
-            const palExpenses = getPalletExpensesTotal(p.id);
-            const totalInvested = cost + palExpenses;
+        const nameField = document.getElementById("prodName");
+        const descField = document.getElementById("prodDesc");
+        const marketPriceField = document.getElementById("prodMarket");
 
-            const palProducts = state.products.filter((pr) => pr.palletId === p.id);
-            const inStockQty = palProducts.reduce((s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))), 0);
-            const stockValue = palProducts.reduce(
-              (s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))) * parseNum(pr.price),
-              0
-            );
+        eanInfoContent.innerHTML = `
+          <div><strong>${info.title || "Produkt"}</strong> <span style="opacity:0.7;">(${info.source})</span></div>
+          ${info.desc ? `<div style="margin-top:4px;">${info.desc}</div>` : ""}
+          ${info.price ? `<div style="margin-top:4px;"><strong>Cena orientacyjna:</strong> ${info.price}</div>` : `<div style="margin-top:4px; opacity:0.75;">Brak ceny w bazie</div>`}
+          ${info.img ? `<img src="${info.img}" alt="" style="max-width:110px; max-height:110px; margin-top:6px; border-radius:6px; display:block;" />` : ""}
+          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn" id="btnUseEanData">Wstaw do pól</button>
+            <button type="button" class="btn" id="btnHideEanData">Zamknij</button>
+          </div>
+        `;
 
-            const soldLogsForPal = state.soldLogs.filter((s) => s.palletId === p.id && !s.returned);
-            const soldQty = soldLogsForPal.length;
-            const soldRevenue = soldLogsForPal.reduce((sum, s) => sum + parseNum(s.soldPrice), 0);
-
-            const diff = soldRevenue - totalInvested;
-            const pct = totalInvested > 0 ? Math.max(0, Math.min(100, (soldRevenue / totalInvested) * 100)) : 0;
-            const isDone = diff >= 0;
-            const unpackedQty = Math.min(qty, inStockQty + soldQty);
-            const unpackPct = qty > 0 ? Math.min(100, Math.round((unpackedQty / qty) * 100)) : 0;
-            return (
-              '<div class="item-card">' +
-              '<div class="item-top">' +
-              "<div>" +
-              '<div class="item-title">' +
-              escapeHtml(p.name) +
-              (p.supplier ? " • Skąd: " + escapeHtml(p.supplier) : "") +
-              "</div>" +
-              '<div class="meta">Data: ' +
-              escapeHtml(p.date || "-") +
-              " | Ilość: " +
-              qty +
-              " szt. (na stanie: " +
-              inStockQty +
-              " szt., aktywna sprzedaż: " +
-              soldQty +
-              " szt.)</div>" +
-              '<div style="margin-top:8px;">' +
-              '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">' +
-              '<span>Rozpakowane: <b>' + unpackedQty + '</b> / ' + qty + ' szt. (' + unpackPct + '%)</span>' +
-              '<span>Na magazynie: <b>' + inStockQty + '</b> szt.</span>' +
-              '</div>' +
-              '<div style="width:100%;height:8px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;">' +
-              '<div style="width:' + unpackPct + '%;height:100%;background:#22c55e;"></div>' +
-              '</div>' +
-              '</div>' +
-              '<div class="meta">Koszt 1 szt.: <strong>' +
-              fmtPLN(baseUnitCost) +
-              "</strong></div>" +
-              (p.notes ? '<div class="meta">Info / jak przyszła: ' + escapeHtml(p.notes) + "</div>" : "") +
-              "</div>" +
-              '<button class="btn btn-red btn-sm" onclick="deletePallet(\'' +
-              p.id +
-              '\')" type="button">Usuń</button>' +
-              "</div>" +
-              '<div class="meta" style="margin-top:8px;">' +
-              "Włożone: <strong>" +
-              fmtPLN(totalInvested) +
-              "</strong> (paleta " +
-              fmtPLN(cost) +
-              (palExpenses > 0 ? " + koszty palety " + fmtPLN(palExpenses) : "") +
-              ")" +
-              " | Sprzedane netto: <strong>" +
-              fmtPLN(soldRevenue) +
-              "</strong>" +
-              " | Zapas w cenach sprzedaży: <strong>" +
-              fmtPLN(stockValue) +
-              "</strong>" +
-              "</div>" +
-              '<div class="progress-wrap">' +
-              '<div class="progress-bar ' +
-              (isDone ? "done" : "") +
-              '" style="width:' +
-              pct.toFixed(1) +
-              '%"></div>' +
-              "</div>" +
-              '<div class="meta">' +
-              (isDone
-                ? '<span class="pos">Odrobione! Zysk na palecie: +' + fmtPLN(diff) + "</span>"
-                : '<span class="neg">Do odrobienia: ' + fmtPLN(Math.abs(diff)) + "</span> (" + pct.toFixed(0) + "%)") +
-              "</div>" +
-              "</div>"
-            );
-          })
-          .join("");
-      }
-
-      window.renderWarehouseAndSales = function () {
-        const q = (document.getElementById("searchProd").value || "").toLowerCase().trim();
-        const whBox = document.getElementById("warehouseList");
-        const salesBox = document.getElementById("activeSalesList");
-        const soldHistBox = document.getElementById("soldHistoryList");
-
-        const inWarehouse = state.products.filter((pr) => {
-          const st = Math.max(0, Math.round(parseNum(pr.stock)));
-          if (st <= 0) return false;
-          if (!q) return true;
-          return (
-            (pr.name || "").toLowerCase().includes(q) ||
-            (pr.code || "").toLowerCase().includes(q) ||
-            (pr.brand || "").toLowerCase().includes(q) ||
-            (pr.model || "").toLowerCase().includes(q) ||
-            (pr.desc || "").toLowerCase().includes(q)
-          );
-        });
-        const whSummaryBox = document.getElementById("warehouseSummary");
-        if (whSummaryBox) {
-          const whItemsCount = inWarehouse.length;
-          const whQtyTotal = inWarehouse.reduce(
-            (s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))),
-            0
-          );
-          const whCostTotal = inWarehouse.reduce(
-            (s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))) * parseNum(pr.unitCost ?? pr.cost ?? 0),
-            0
-          );
-          const whSellTotal = inWarehouse.reduce(
-            (s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))) * parseNum(pr.price ?? 0),
-            0
-          );
-          const whMarginTotal = whSellTotal - whCostTotal;
-          whSummaryBox.innerHTML =
-            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">' +
-            '<div class="mini-stat"><div class="ms-l">Pozycji na stanie</div><div class="ms-v">' + whItemsCount + '</div></div>' +
-            '<div class="mini-stat"><div class="ms-l">Sztuk na stanie</div><div class="ms-v">' + whQtyTotal + ' szt.</div></div>' +
-            '<div class="mini-stat"><div class="ms-l">Wartość kosztowa</div><div class="ms-v">' + fmtPLN(whCostTotal) + '</div></div>' +
-            '<div class="mini-stat"><div class="ms-l">Wartość z marżą</div><div class="ms-v">' + fmtPLN(whSellTotal) + ' <span class="meta">(' + (whMarginTotal >= 0 ? '+' : '') + fmtPLN(whMarginTotal) + ')</span></div></div>' +
-            '</div>';
-        }
-        if (!inWarehouse.length) {
-          whBox.innerHTML = '<div class="meta">Brak produktów na stanie w magazynie.</div>';
-        } else {
-          whBox.innerHTML = inWarehouse
-            .map((pr) => {
-              const st = Math.max(0, Math.round(parseNum(pr.stock)));
-              const pal = state.pallets.find((p) => p.id === pr.palletId);
-              const brandModel = formatBrandModel(pr.brand, pr.model);
-              const unitMargin = parseNum(pr.price) - parseNum(pr.cost);
-              const stockProfit = st * unitMargin;
-              const chHtml = CHANNELS.map((ch) => {
-                const checked = Array.isArray(pr.channels) && pr.channels.includes(ch) ? "checked" : "";
-                return (
-                  '<label class="chk">' +
-                  '<input type="checkbox" ' +
-                  checked +
-                  " onchange=\"toggleChannel('" +
-                  pr.id +
-                  "', '" +
-                  ch +
-                  '\')" />' +
-                  ch +
-                  "</label>"
-                );
-              }).join("");
-
-              return (
-                '<div class="item-card">' +
-                '<div class="item-top" style="gap:10px;">' +
-                (pr.photo
-                  ? '<img src="' +
-                  pr.photo +
-                  '" class="thumb" alt="Foto" onclick="openPhotoModal(this.src)" title="Kliknij aby powiększyć" />'
-                  : "") +
-                '<div style="flex:1;">' +
-                '<div class="item-title">' +
-                escapeHtml(pr.name) +
-                (brandModel ? ' <span class="badge">' + escapeHtml(brandModel) + "</span>" : "") +
-                ' <span class="badge badge-stock">Stan: ' +
-                st +
-                " szt.</span>" +
-                (pr.listed ? ' <span class="badge badge-listed">W sprzedaży</span>' : "") +
-                "</div>" +
-                '<div class="meta">' +
-                (pr.code ? "SKU: <strong>" + escapeHtml(pr.code) + "</strong> | " : "") +
-                (pal ? "Paleta: " + escapeHtml(pal.name) : "") +
-                "</div>" +
-                '<div class="meta">' +
-                "Koszt 1 szt.: <strong>" +
-                fmtPLN(pr.cost) +
-                "</strong> | Rynkowa: <strong>" +
-                fmtPLN(pr.marketPrice) +
-                "</strong> | Twoja cena: <strong>" +
-                fmtPLN(pr.price) +
-                '</strong> | Zysk/szt.: <span class="' +
-                (unitMargin >= 0 ? "pos" : "neg") +
-                '">' +
-                (unitMargin >= 0 ? "+" : "") +
-                fmtPLN(unitMargin) +
-                "</span>" +
-                "</div>" +
-                '<div class="meta">' +
-                "Wartość stanu (" +
-                st +
-                " szt.): <strong>" +
-                fmtPLN(st * parseNum(pr.price)) +
-                '</strong> | Potencjalny zysk na stanie: <span class="' +
-                (stockProfit >= 0 ? "pos" : "neg") +
-                '">' +
-                (stockProfit >= 0 ? "+" : "") +
-                fmtPLN(stockProfit) +
-                "</span>" +
-                "</div>" +
-                (pr.desc ? '<div class="meta">Info: ' + escapeHtml(pr.desc) + "</div>" : "") +
-                "</div>" +
-                "</div>" +
-                '<div class="channels">' +
-                chHtml +
-                "</div>" +
-                '<div class="row-actions">' +
-                '<button class="btn btn-primary btn-sm" onclick="openEditModal(\'' +
-                pr.id +
-                '\')" type="button">Karta / Edytuj</button>' +
-                '<button class="btn btn-amber btn-sm" onclick="sendToSales(\'' +
-                pr.id +
-                '\')" type="button">Do sprzedaży</button>' +
-                '<button class="btn btn-green btn-sm" onclick="sellOneUnit(\'' +
-                pr.id +
-                '\')" type="button">Sprzedaj</button>' +
-                '<button class="btn btn-red btn-sm" onclick="deleteProduct(\'' +
-                pr.id +
-                '\')" type="button">Usuń</button>' +
-                "</div>" +
-                "</div>"
-              );
-            })
-            .join("");
-        }
-
-        const activeSales = state.products.filter((pr) => {
-          const st = Math.max(0, Math.round(parseNum(pr.stock)));
-          const hasCh = Array.isArray(pr.channels) && pr.channels.length > 0;
-          return st > 0 && (pr.listed || hasCh);
+        document.getElementById("btnUseEanData")?.addEventListener("click", () => {
+          if (nameField && info.title) {
+            nameField.value = info.title;
+            nameField.dispatchEvent(new Event("input"));
+          }
+          if (descField && info.desc) {
+            descField.value = info.desc;
+            descField.dispatchEvent(new Event("input"));
+          }
+          if (marketPriceField && info.price) {
+            marketPriceField.value = info.price;
+            marketPriceField.dispatchEvent(new Event("input"));
+          }
+          eanInfoBox.style.display = "none";
         });
 
-        if (!activeSales.length) {
-          salesBox.innerHTML = '<div class="meta">Brak aktywnych produktów w zakładce Sprzedaż.</div>';
-        } else {
-          salesBox.innerHTML = activeSales
-            .map((pr) => {
-              const chText = pr.channels && pr.channels.length ? pr.channels.join(", ") : "Brak kanału";
-              const brandModel = formatBrandModel(pr.brand, pr.model);
-              return (
-                '<div class="item-card">' +
-                '<div class="item-top" style="gap:10px;">' +
-                (pr.photo
-                  ? '<img src="' + pr.photo + '" class="thumb" alt="Foto" onclick="openPhotoModal(this.src)" />'
-                  : "") +
-                '<div style="flex:1;">' +
-                '<div class="item-title">' +
-                escapeHtml(pr.name) +
-                (brandModel ? ' <span class="badge">' + escapeHtml(brandModel) + "</span>" : "") +
-                ' <span class="badge badge-listed">Dostępne: ' +
-                pr.stock +
-                " szt.</span>" +
-                "</div>" +
-                '<div class="meta">' +
-                (pr.code ? "SKU: <strong>" + escapeHtml(pr.code) + "</strong> | " : "") +
-                "Cena: <strong>" +
-                fmtPLN(pr.price) +
-                "</strong> | Koszt 1 szt.: " +
-                fmtPLN(pr.cost) +
-                " | Kanały: <strong>" +
-                escapeHtml(chText) +
-                "</strong>" +
-                "</div>" +
-                (pr.desc ? '<div class="meta">Info: ' + escapeHtml(pr.desc) + "</div>" : "") +
-                "</div>" +
-                "</div>" +
-                '<div class="row-actions">' +
-                '<button class="btn btn-green btn-sm" onclick="sellOneUnit(\'' +
-                pr.id +
-                '\')" type="button">Sprzedaj</button>' +
-                '<button class="btn btn-primary btn-sm" onclick="openEditModal(\'' +
-                pr.id +
-                '\')" type="button">Karta / Edytuj</button>' +
-                "</div>" +
-                "</div>"
-              );
-            })
-            .join("");
-        }
-
-        if (!state.soldLogs.length) {
-          soldHistBox.innerHTML = '<div class="meta">Brak zarejestrowanych sprzedaży.</div>';
-        } else {
-          soldHistBox.innerHTML = state.soldLogs
-            .map((s) => {
-              const profit = parseNum(s.soldPrice) - parseNum(s.cost);
-              const brandModel = formatBrandModel(s.brand, s.model);
-              return (
-                '<div class="item-card">' +
-                '<div class="item-top">' +
-                "<div>" +
-                '<div class="item-title">' +
-                escapeHtml(s.name) +
-                (brandModel ? ' <span class="badge">' + escapeHtml(brandModel) + "</span>" : "") +
-                (s.returned
-                  ? ' <span class="badge badge-returned">Zwrócone</span>'
-                  : ' <span class="badge">1 szt.</span>') +
-                "</div>" +
-                '<div class="meta">' +
-                (s.code ? "SKU: " + escapeHtml(s.code) + " | " : "") +
-                "Sprzedano za: <strong>" +
-                fmtPLN(s.soldPrice) +
-                "</strong> | Koszt: " +
-                fmtPLN(s.cost) +
-                ' | Zysk: <span class="' +
-                (profit >= 0 ? "pos" : "neg") +
-                '">' +
-                (profit >= 0 ? "+" : "") +
-                fmtPLN(profit) +
-                "</span>" +
-                "</div>" +
-                '<div class="meta">Kanał: <strong>' +
-                escapeHtml(s.soldChannel || "-") +
-                "</strong> | Data sprzedaży: " +
-                escapeHtml(s.soldDate || "-") +
-                (s.returned ? " | Data zwrotu: " + escapeHtml(s.returnDate || "-") : "") +
-                "</div>" +
-                "</div>" +
-                (!s.returned
-                  ? '<button class="btn btn-amber btn-sm" onclick="prepareReturnForSale(\'' +
-                  s.id +
-                  '\')" type="button">Przyjmij zwrot</button>'
-                  : "") +
-                "</div>" +
-                "</div>"
-              );
-            })
-            .join("");
-        }
-      };
-
-      function renderReturns() {
-        const box = document.getElementById("returnsList");
-        if (!state.returns.length) {
-          box.innerHTML = '<div class="meta">Brak zarejestrowanych zwrotów.</div>';
-          return;
-        }
-
-        box.innerHTML = state.returns
-          .map((r) => {
-            const brandModel = formatBrandModel(r.brand, r.model);
-            return (
-              '<div class="item-card">' +
-              '<div class="item-top">' +
-              "<div>" +
-              '<div class="item-title">' +
-              escapeHtml(r.name) +
-              (brandModel ? ' <span class="badge">' + escapeHtml(brandModel) + "</span>" : "") +
-              ' <span class="badge badge-returned">Zwrot: ' +
-              fmtPLN(r.refundAmount) +
-              "</span>" +
-              "</div>" +
-              '<div class="meta">Data zwrotu: ' +
-              escapeHtml(r.retDate || "-") +
-              " | Kanał sprzedaży: " +
-              escapeHtml(r.soldChannel || "-") +
-              " | Stan: <strong>" +
-              escapeHtml(r.condition || "-") +
-              "</strong></div>" +
-              '<div class="meta">' +
-              (r.restocked ? '<span class="pos">+1 szt. wróciła na magazyn</span>' : '<span class="warn">Bez zwrotu na stan magazynowy</span>') +
-              (r.reason ? " | Powód: " + escapeHtml(r.reason) : "") +
-              "</div>" +
-              "</div>" +
-              '<button class="btn btn-red btn-sm" onclick="deleteReturn(\'' +
-              r.id +
-              '\')" type="button">Cofnij / Usuń</button>' +
-              "</div>" +
-              "</div>"
-            );
-          })
-          .join("");
-      }
-
-      function renderExpenses() {
-        const box = document.getElementById("expensesList");
-        if (!state.expenses.length) {
-          box.innerHTML = '<div class="meta">Brak zapisanych kosztów.</div>';
-          return;
-        }
-
-        box.innerHTML = state.expenses
-          .map((e) => {
-            const isPallet = e.type === "pallet";
-            const pal = isPallet ? state.pallets.find((p) => p.id === e.palletId) : null;
-            return (
-              '<div class="item-card">' +
-              '<div class="item-top">' +
-              "<div>" +
-              '<div class="item-title">' +
-              escapeHtml(e.title) +
-              " — " +
-              fmtPLN(e.amount) +
-              " " +
-              (isPallet
-                ? '<span class="badge badge-pallet">Koszt do palety: ' + escapeHtml(pal ? pal.name : "Paleta") + "</span>"
-                : '<span class="badge badge-general">Koszt ogólny</span>') +
-              "</div>" +
-              '<div class="meta">Kategoria: <strong>' +
-              escapeHtml(e.category || "Inny koszt") +
-              "</strong> | Data: " +
-              escapeHtml(e.date || "-") +
-              "</div>" +
-              "</div>" +
-              '<button class="btn btn-red btn-sm" onclick="deleteExpense(\'' +
-              e.id +
-              '\')" type="button">Usuń</button>' +
-              "</div>" +
-              "</div>"
-            );
-          })
-          .join("");
-      }
-
-      function renderReports() {
-        const activeSalesInPeriod = state.soldLogs.filter((s) => !s.returned && inPeriod(s.soldDate, currentPeriod));
-        const returnsInPeriod = state.returns.filter((r) => inPeriod(r.retDate, currentPeriod));
-        const expensesInPeriod = state.expenses.filter((e) => inPeriod(e.date, currentPeriod));
-
-        const rev = activeSalesInPeriod.reduce((sum, s) => sum + parseNum(s.soldPrice), 0);
-        const cogs = activeSalesInPeriod.reduce((sum, s) => sum + parseNum(s.cost), 0);
-        const refunds = returnsInPeriod.reduce((sum, r) => sum + parseNum(r.refundAmount), 0);
-        const periodExp = expensesInPeriod.reduce((sum, e) => sum + parseNum(e.amount), 0);
-        const netPeriodProfit = rev - refunds - cogs - periodExp;
-
-        document.getElementById("periodKpis").innerHTML =
-          '<div class="kpi"><div class="k-label">Sprzedane sztuki (aktywne)</div><div class="k-val">' +
-          activeSalesInPeriod.length +
-          ' szt.</div></div>' +
-          '<div class="kpi"><div class="k-label">Przychód (po zwrotach: -' +
-          fmtPLN(refunds) +
-          ')</div><div class="k-val">' +
-          fmtPLN(rev - refunds) +
-          "</div></div>" +
-          '<div class="kpi"><div class="k-label">Koszt towaru + koszty okresu</div><div class="k-val">' +
-          fmtPLN(cogs + periodExp) +
-          '</div></div>' +
-          '<div class="kpi"><div class="k-label">Zysk na czysto w okresie</div><div class="k-val ' +
-          (netPeriodProfit >= 0 ? "pos" : "neg") +
-          '">' +
-          (netPeriodProfit >= 0 ? "+" : "") +
-          fmtPLN(netPeriodProfit) +
-          "</div></div>";
-
-        const chMap = {};
-        CHANNELS.forEach((c) => (chMap[c] = { count: 0, sum: 0 }));
-        activeSalesInPeriod.forEach((s) => {
-          const ch = s.soldChannel || "Targ";
-          if (!chMap[ch]) chMap[ch] = { count: 0, sum: 0 };
-          chMap[ch].count += 1;
-          chMap[ch].sum += parseNum(s.soldPrice);
+        document.getElementById("btnHideEanData")?.addEventListener("click", () => {
+          eanInfoBox.style.display = "none";
         });
-
-        document.getElementById("channelBreakdown").innerHTML =
-          Object.entries(chMap)
-            .filter(([, v]) => v.count > 0)
-            .map(
-              ([k, v]) =>
-                '<div class="meta">• <strong>' + escapeHtml(k) + "</strong>: " + v.count + " szt. (" + fmtPLN(v.sum) + ")</div>"
-            )
-            .join("") || '<div class="meta">Brak aktywnej sprzedaży w wybranym okresie.</div>';
-
-        const palletsCost = state.pallets.reduce((s, p) => s + parseNum(p.cost), 0);
-        const generalExpTotal = state.expenses
-          .filter((e) => e.type !== "pallet")
-          .reduce((s, e) => s + parseNum(e.amount), 0);
-        const palletExpTotal = state.expenses
-          .filter((e) => e.type === "pallet")
-          .reduce((s, e) => s + parseNum(e.amount), 0);
-        const extraCostTotal = generalExpTotal + palletExpTotal;
-
-        const grossSold = state.soldLogs
-          .filter((s) => !s.returned)
-          .reduce((s, item) => s + parseNum(item.soldPrice), 0);
-        const totalRefunds = state.returns.reduce((s, r) => s + parseNum(r.refundAmount), 0);
-        const netRevenue = grossSold - totalRefunds;
-
-        const totalOutflow = palletsCost + extraCostTotal + totalRefunds;
-        const netBalance = grossSold - totalOutflow;
-
-        const stockUnits = state.products.reduce((s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))), 0);
-        const stockRetailValue = state.products.reduce(
-          (s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))) * parseNum(pr.price),
-          0
-        );
-
-        document.getElementById("totalKpis").innerHTML =
-          '<div class="kpi"><div class="k-label">Przychód netto (po zwrotach)</div><div class="k-val">' +
-          fmtPLN(netRevenue) +
-          "</div></div>" +
-          '<div class="kpi"><div class="k-label">Zakup palet + koszty (' +
-          fmtPLN(generalExpTotal) +
-          " ogólne / " +
-          fmtPLN(palletExpTotal) +
-          ' palety)</div><div class="k-val">' +
-          fmtPLN(palletsCost + extraCostTotal) +
-          "</div></div>" +
-          '<div class="kpi"><div class="k-label">Bilans ogólny (po wszystkich kosztach)</div><div class="k-val ' +
-          (netBalance >= 0 ? "pos" : "neg") +
-          '">' +
-          (netBalance >= 0 ? "+" : "") +
-          fmtPLN(netBalance) +
-          "</div></div>" +
-          '<div class="kpi"><div class="k-label">Magazyn (szt. / wartość)</div><div class="k-val">' +
-          stockUnits +
-          " szt. (" +
-          fmtPLN(stockRetailValue) +
-          ")</div></div>";
-
-        const catMap = {};
-        state.expenses.forEach((e) => {
-          const cat = e.category || "Inny koszt";
-          catMap[cat] = (catMap[cat] || 0) + parseNum(e.amount);
-        });
-
-        const catEntries = Object.entries(catMap);
-        document.getElementById("expenseCategoryBreakdown").innerHTML = catEntries.length
-          ? '<div class="meta"><strong>Rozbicie kosztów wg kategorii:</strong> ' +
-          catEntries.map(([c, val]) => escapeHtml(c) + ": <strong>" + fmtPLN(val) + "</strong>").join(" • ") +
-          "</div>"
-          : "";
       }
 
-      /* KOPIA ZAPASOWA JSON */
-      document.getElementById("exportBtn").addEventListener("click", () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "restart-system-kopia-" + todayStr() + ".json";
-        a.click();
-        URL.revokeObjectURL(url);
-      });
+      function setEanValue(rawCode) {
+        const code = (rawCode || "").replace(/\s+/g, "").trim();
+        if (!code || !eanInputEl) return;
+        eanInputEl.value = code;
+        eanInputEl.dispatchEvent(new Event("input"));
+        showEanInfo(code);
+      }
 
-      document.getElementById("importFile").addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
+      document.getElementById("eanPhotoFile")?.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(reader.result);
-            if (!parsed || !Array.isArray(parsed.pallets) || !Array.isArray(parsed.products)) {
-              showToast("Nieprawidłowy plik kopii!");
-              return;
-            }
-            state = {
-              pallets: parsed.pallets,
-              products: parsed.products,
-              soldLogs: Array.isArray(parsed.soldLogs) ? parsed.soldLogs : [],
-              returns: Array.isArray(parsed.returns) ? parsed.returns : [],
-              expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
-              updatedAt: Date.now()
-            };
-            saveState();
-            renderAll();
-            showToast("Wczytano kopię zapasową");
-          } catch (err) {
-            showToast("Błąd odczytu pliku JSON");
-          }
-        };
-        reader.readAsText(file);
-      });
-
-      document.getElementById("clearAllBtn").addEventListener("click", () => {
-        state = emptyData();
-        saveState();
-        renderAll();
-        showToast("Wyczyszczono dane biznesowe");
-      });
-
-      function renderAll() {
-        renderSelects();
-        renderPallets();
-        window.renderWarehouseAndSales();
-        renderReturns();
-        renderExpenses();
-        renderReports();
-        window.updatePalletUnitPreview();
-        window.updateProductMarginPreview();
-      }
-
-      function initApp() {
-        checkStorage();
-        state = loadState();
-        setBadgeStatus("Lokalnie", "var(--muted)");
-
-        const palDateEl = document.getElementById("palDate");
-        const expDateEl = document.getElementById("expDate");
-        const retDateEl = document.getElementById("retDate");
-        if (palDateEl && !palDateEl.value) palDateEl.value = todayStr();
-        if (expDateEl && !expDateEl.value) expDateEl.value = todayStr();
-        if (retDateEl && !retDateEl.value) retDateEl.value = todayStr();
-
-        setupLoginScreen();
-        if (isAuthenticated()) {
-          unlockApp();
+        const imgUrl = URL.createObjectURL(file);
+        try {
+          const res = await eanReader.decodeFromImageUrl(imgUrl);
+          setEanValue(res.getText());
+        } catch {
+          alert("Nie udało się odczytać EAN ze zdjęcia. Spróbuj wyraźniej lub użyj skanowania na żywo.");
+        } finally {
+          URL.revokeObjectURL(imgUrl);
+          e.target.value = "";
         }
-      }
+      });
 
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initApp);
-      } else {
-        initApp();
+      document.getElementById("btnScanEanLive")?.addEventListener("click", async () => {
+        if (!eanCamWrap || !eanVideoEl) return;
+        eanCamWrap.style.display = "block";
+        try {
+          await eanReader.decodeFromVideoDevice(null, eanVideoEl, (res) => {
+            if (res) {
+              setEanValue(res.getText());
+              eanReader.reset();
+              eanCamWrap.style.display = "none";
+            }
+          });
+        } catch {
+          alert("Nie udało się uruchomić kamery (sprawdź uprawnienia i HTTPS).");
+          eanCamWrap.style.display = "none";
+        }
+      });
+
+      document.getElementById("btnCloseEanCam")?.addEventListener("click", () => {
+        eanReader.reset();
+        if (eanCamWrap) eanCamWrap.style.display = "none";
+      });
+
+      document.getElementById("btnLookupEanHere")?.addEventListener("click", () => {
+        const code = (eanInputEl?.value || "").trim();
+        if (!code) {
+          alert("Najpierw wpisz lub zeskanuj kod EAN.");
+          return;
+        }
+        showEanInfo(code);
+      });
+    });
+
+    function renderAll() {
+      renderSelects();
+      renderPallets();
+      window.renderWarehouseAndSales();
+      renderReturns();
+      renderExpenses();
+      renderReports();
+      renderProdSlots();
+      window.updatePalletUnitPreview();
+      window.updateProductMarginPreview();
+    }
+
+    function initApp() {
+      checkStorage();
+      state = loadState();
+      setBadgeStatus("Lokalnie", "var(--muted)");
+
+      const palDateEl = document.getElementById("palDate");
+      const expDateEl = document.getElementById("expDate");
+      const retDateEl = document.getElementById("retDate");
+      if (palDateEl && !palDateEl.value) palDateEl.value = todayStr();
+      if (expDateEl && !expDateEl.value) expDateEl.value = todayStr();
+      if (retDateEl && !retDateEl.value) retDateEl.value = todayStr();
+
+      setupLoginScreen();
+      renderProdSlots();
+      if (isAuthenticated()) {
+        unlockApp();
       }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 
 </html>
-<script src="https://unpkg.com/@zxing/library@latest"></script>
-<script>
-      document.addEventListener("DOMContentLoaded", () => {
-        if (!window.ZXing) return;
-
-        const eanReader = new ZXing.BrowserMultiFormatReader();
-        const eanInputEl = document.getElementById("eanInput");
-        const eanCamWrap = document.getElementById("eanCameraWrap");
-        const eanVideoEl = document.getElementById("eanVideoPreview");
-
-        function setEanValue(rawCode) {
-          const code = (rawCode || "").replace(/\s+/g, "").trim();
-          if (!code || !eanInputEl) return;
-          eanInputEl.value = code;
-          eanInputEl.dispatchEvent(new Event("input"));
-        }
-
-        document.getElementById("eanPhotoFile")?.addEventListener("change", async (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          const imgUrl = URL.createObjectURL(file);
-          try {
-            const res = await eanReader.decodeFromImageUrl(imgUrl);
-            setEanValue(res.getText());
-          } catch {
-            alert("Nie udało się odczytać EAN ze zdjęcia. Spróbuj wyraźniej lub użyj skanowania na żywo.");
-          } finally {
-            URL.revokeObjectURL(imgUrl);
-            e.target.value = "";
-          }
-        });
-
-        document.getElementById("btnScanEanLive")?.addEventListener("click", async () => {
-          if (!eanCamWrap || !eanVideoEl) return;
-          eanCamWrap.style.display = "block";
-          try {
-            await eanReader.decodeFromVideoDevice(null, eanVideoEl, (res) => {
-              if (res) {
-                setEanValue(res.getText());
-                eanReader.reset();
-                eanCamWrap.style.display = "none";
-              }
-            });
-          } catch {
-            alert("Nie udało się uruchomić kamery (sprawdź uprawnienia i HTTPS).");
-            eanCamWrap.style.display = "none";
-          }
-        });
-
-        document.getElementById("btnCloseEanCam")?.addEventListener("click", () => {
-          eanReader.reset();
-          if (eanCamWrap) eanCamWrap.style.display = "none";
-        });
-
-        document.getElementById("btnSearchEanWeb")?.addEventListener("click", () => {
-          const code = (eanInputEl?.value || "").trim();
-          if (!code) {
-            alert("Najpierw wpisz lub zeskanuj kod EAN.");
-            return;
-          }
-          window.open(`https://www.google.com/search?q=${encodeURIComponent(code)}`, "_blank", "noopener");
-        });
-      });
-</script>
-<script src="https://unpkg.com/@zxing/library@latest"></script>
-<script>
-      document.addEventListener("DOMContentLoaded", () => {
-        if (!window.ZXing) return;
-
-        const eanReader = new ZXing.BrowserMultiFormatReader();
-        const eanInputEl = document.getElementById("eanInput");
-        const eanCamWrap = document.getElementById("eanCameraWrap");
-        const eanVideoEl = document.getElementById("eanVideoPreview");
-        const eanInfoBox = document.getElementById("eanInfoBox");
-        const eanInfoContent = document.getElementById("eanInfoContent");
-
-        async function fetchProductByEan(ean) {
-          try {
-            const r1 = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
-            if (r1.ok) {
-              const d1 = await r1.json();
-              if (d1 && d1.status === 1 && d1.product) {
-                const p = d1.product;
-                const title = p.product_name_pl || p.product_name || p.generic_name || "";
-                const brand = p.brands || "";
-                const qty = p.quantity || "";
-                const img = p.image_front_small_url || p.image_url || "";
-                if (title || brand) {
-                  return {
-                    title: [brand, title].filter(Boolean).join(" - "),
-                    desc: [qty, p.categories].filter(Boolean).join(" | "),
-                    price: "",
-                    img,
-                    source: "OpenFoodFacts"
-                  };
-                }
-              }
-            }
-          } catch (_) { }
-
-          try {
-            const r2 = await fetch(`https://world.openbeautyfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
-            if (r2.ok) {
-              const d2 = await r2.json();
-              if (d2 && d2.status === 1 && d2.product) {
-                const p = d2.product;
-                const title = p.product_name_pl || p.product_name || "";
-                const brand = p.brands || "";
-                const qty = p.quantity || "";
-                const img = p.image_front_small_url || p.image_url || "";
-                if (title || brand) {
-                  return {
-                    title: [brand, title].filter(Boolean).join(" - "),
-                    desc: [qty, p.categories].filter(Boolean).join(" | "),
-                    price: "",
-                    img,
-                    source: "OpenBeautyFacts"
-                  };
-                }
-              }
-            }
-          } catch (_) { }
-
-          try {
-            const r3 = await fetch(`https://api.upcitemdb.com/prod/trial/lookup?upc=${encodeURIComponent(ean)}`);
-            if (r3.ok) {
-              const d3 = await r3.json();
-              const item = d3?.items?.[0];
-              if (item && (item.title || item.description || item.lowest_recorded_price)) {
-                return {
-                  title: item.title || item.brand || "",
-                  desc: item.description || [item.brand, item.model, item.color].filter(Boolean).join(" | "),
-                  price: item.lowest_recorded_price || item.highest_recorded_price || "",
-                  img: item.images?.[0] || "",
-                  source: "UPCitemdb"
-                };
-              }
-            }
-          } catch (_) { }
-
-          return null;
-        }
-
-        async function showEanInfo(rawCode) {
-          const ean = String(rawCode || "").replace(/\s+/g, "").trim();
-          if (!ean || !eanInfoBox || !eanInfoContent) return;
-
-          if (eanInputEl) eanInputEl.value = ean;
-          eanInfoBox.style.display = "block";
-          eanInfoContent.innerHTML = `<div>Skanuję i szukam w sieci kodu <strong>${ean}</strong>...</div>`;
-
-          const info = await fetchProductByEan(ean);
-
-          if (!info) {
-            eanInfoContent.innerHTML = `
-        <div><strong>EAN:</strong> ${ean}</div>
-        <div style="margin-top:4px;">Brak wpisu dla tego kodu w otwartych bazach EAN.</div>
-      `;
-            return;
-          }
-
-          const nameField = document.getElementById("prodName");
-          const descField = document.getElementById("prodDesc");
-          const marketPriceField = document.getElementById("prodMarketPrice");
-
-          eanInfoContent.innerHTML = `
-      <div><strong>${info.title || "Produkt"}</strong> <span style="opacity:0.7;">(${info.source})</span></div>
-      ${info.desc ? `<div style="margin-top:4px;">${info.desc}</div>` : ""}
-      ${info.price ? `<div style="margin-top:4px;"><strong>Cena orientacyjna:</strong> ${info.price}</div>` : `<div style="margin-top:4px; opacity:0.75;">Brak ceny w bazie</div>`}
-      ${info.img ? `<img src="${info.img}" alt="" style="max-width:110px; max-height:110px; margin-top:6px; border-radius:6px; display:block;" />` : ""}
-      <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn" id="btnUseEanData">Wstaw do pól</button>
-        <button type="button" class="btn" id="btnHideEanData">Zamknij</button>
-      </div>
-    `;
-
-          document.getElementById("btnUseEanData")?.addEventListener("click", () => {
-            if (nameField && info.title) {
-              nameField.value = info.title;
-              nameField.dispatchEvent(new Event("input"));
-            }
-            if (descField && info.desc) {
-              descField.value = info.desc;
-              descField.dispatchEvent(new Event("input"));
-            }
-            if (marketPriceField && info.price) {
-              marketPriceField.value = info.price;
-              marketPriceField.dispatchEvent(new Event("input"));
-            }
-            eanInfoBox.style.display = "none";
-          });
-
-          document.getElementById("btnHideEanData")?.addEventListener("click", () => {
-            eanInfoBox.style.display = "none";
-          });
-        }
-
-        function setEanValue(rawCode) {
-          const code = (rawCode || "").replace(/\s+/g, "").trim();
-          if (!code || !eanInputEl) return;
-          eanInputEl.value = code;
-          eanInputEl.dispatchEvent(new Event("input"));
-          showEanInfo(code);
-        }
-
-        document.getElementById("eanPhotoFile")?.addEventListener("change", async (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          const imgUrl = URL.createObjectURL(file);
-          try {
-            const res = await eanReader.decodeFromImageUrl(imgUrl);
-            setEanValue(res.getText());
-          } catch {
-            alert("Nie udało się odczytać EAN ze zdjęcia. Spróbuj wyraźniej lub użyj skanowania na żywo.");
-          } finally {
-            URL.revokeObjectURL(imgUrl);
-            e.target.value = "";
-          }
-        });
-
-        document.getElementById("btnScanEanLive")?.addEventListener("click", async () => {
-          if (!eanCamWrap || !eanVideoEl) return;
-          eanCamWrap.style.display = "block";
-          try {
-            await eanReader.decodeFromVideoDevice(null, eanVideoEl, (res) => {
-              if (res) {
-                setEanValue(res.getText());
-                eanReader.reset();
-                eanCamWrap.style.display = "none";
-              }
-            });
-          } catch {
-            alert("Nie udało się uruchomić kamery (sprawdź uprawnienia i HTTPS).");
-            eanCamWrap.style.display = "none";
-          }
-        });
-
-        document.getElementById("btnCloseEanCam")?.addEventListener("click", () => {
-          eanReader.reset();
-          if (eanCamWrap) eanCamWrap.style.display = "none";
-        });
-
-        document.getElementById("btnLookupEanHere")?.addEventListener("click", () => {
-          const code = (eanInputEl?.value || "").trim();
-          if (!code) {
-            alert("Najpierw wpisz lub zeskanuj kod EAN.");
-            return;
-          }
-          showEanInfo(code);
-        });
-     });
-  });
-
-</script>
