@@ -1887,107 +1887,107 @@
       showToast("Przeniesiono do zakładki Sprzedaż");
     };
 
-   
-document.addEventListener("DOMContentLoaded", () => {
-  if (!window.ZXing) return;
 
-  const eanReader = new ZXing.BrowserMultiFormatReader();
-  const eanInputEl = document.getElementById("eanInput");
-  const eanCamWrap = document.getElementById("eanCameraWrap");
-  const eanVideoEl = document.getElementById("eanVideoPreview");
-  const eanInfoBox = document.getElementById("eanInfoBox");
-  const eanInfoContent = document.getElementById("eanInfoContent");
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!window.ZXing) return;
 
-  async function fetchProductByEan(ean) {
-    try {
-      const r1 = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
-      if (r1.ok) {
-        const d1 = await r1.json();
-        if (d1 && d1.status === 1 && d1.product) {
-          const p = d1.product;
-          const title = p.product_name_pl || p.product_name || p.generic_name || "";
-          const brand = p.brands || "";
-          const qty = p.quantity || "";
-          const img = p.image_front_small_url || p.image_url || "";
-          if (title || brand) {
-            return {
-              title: [brand, title].filter(Boolean).join(" - "),
-              desc: [qty, p.categories].filter(Boolean).join(" | "),
-              price: "",
-              img,
-              source: "OpenFoodFacts"
-            };
+      const eanReader = new ZXing.BrowserMultiFormatReader();
+      const eanInputEl = document.getElementById("eanInput");
+      const eanCamWrap = document.getElementById("eanCameraWrap");
+      const eanVideoEl = document.getElementById("eanVideoPreview");
+      const eanInfoBox = document.getElementById("eanInfoBox");
+      const eanInfoContent = document.getElementById("eanInfoContent");
+
+      async function fetchProductByEan(ean) {
+        try {
+          const r1 = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
+          if (r1.ok) {
+            const d1 = await r1.json();
+            if (d1 && d1.status === 1 && d1.product) {
+              const p = d1.product;
+              const title = p.product_name_pl || p.product_name || p.generic_name || "";
+              const brand = p.brands || "";
+              const qty = p.quantity || "";
+              const img = p.image_front_small_url || p.image_url || "";
+              if (title || brand) {
+                return {
+                  title: [brand, title].filter(Boolean).join(" - "),
+                  desc: [qty, p.categories].filter(Boolean).join(" | "),
+                  price: "",
+                  img,
+                  source: "OpenFoodFacts"
+                };
+              }
+            }
           }
-        }
-      }
-    } catch (_) {}
+        } catch (_) { }
 
-    try {
-      const r2 = await fetch(`https://world.openbeautyfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
-      if (r2.ok) {
-        const d2 = await r2.json();
-        if (d2 && d2.status === 1 && d2.product) {
-          const p = d2.product;
-          const title = p.product_name_pl || p.product_name || "";
-          const brand = p.brands || "";
-          const qty = p.quantity || "";
-          const img = p.image_front_small_url || p.image_url || "";
-          if (title || brand) {
-            return {
-              title: [brand, title].filter(Boolean).join(" - "),
-              desc: [qty, p.categories].filter(Boolean).join(" | "),
-              price: "",
-              img,
-              source: "OpenBeautyFacts"
-            };
+        try {
+          const r2 = await fetch(`https://world.openbeautyfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
+          if (r2.ok) {
+            const d2 = await r2.json();
+            if (d2 && d2.status === 1 && d2.product) {
+              const p = d2.product;
+              const title = p.product_name_pl || p.product_name || "";
+              const brand = p.brands || "";
+              const qty = p.quantity || "";
+              const img = p.image_front_small_url || p.image_url || "";
+              if (title || brand) {
+                return {
+                  title: [brand, title].filter(Boolean).join(" - "),
+                  desc: [qty, p.categories].filter(Boolean).join(" | "),
+                  price: "",
+                  img,
+                  source: "OpenBeautyFacts"
+                };
+              }
+            }
           }
-        }
+        } catch (_) { }
+
+        try {
+          const r3 = await fetch(`https://api.upcitemdb.com/prod/trial/lookup?upc=${encodeURIComponent(ean)}`);
+          if (r3.ok) {
+            const d3 = await r3.json();
+            const item = d3?.items?.[0];
+            if (item && (item.title || item.description || item.lowest_recorded_price)) {
+              return {
+                title: item.title || item.brand || "",
+                desc: item.description || [item.brand, item.model, item.color].filter(Boolean).join(" | "),
+                price: item.lowest_recorded_price || item.highest_recorded_price || "",
+                img: item.images?.[0] || "",
+                source: "UPCitemdb"
+              };
+            }
+          }
+        } catch (_) { }
+
+        return null;
       }
-    } catch (_) {}
 
-    try {
-      const r3 = await fetch(`https://api.upcitemdb.com/prod/trial/lookup?upc=${encodeURIComponent(ean)}`);
-      if (r3.ok) {
-        const d3 = await r3.json();
-        const item = d3?.items?.[0];
-        if (item && (item.title || item.description || item.lowest_recorded_price)) {
-          return {
-            title: item.title || item.brand || "",
-            desc: item.description || [item.brand, item.model, item.color].filter(Boolean).join(" | "),
-            price: item.lowest_recorded_price || item.highest_recorded_price || "",
-            img: item.images?.[0] || "",
-            source: "UPCitemdb"
-          };
-        }
-      }
-    } catch (_) {}
+      async function showEanInfo(rawCode) {
+        const ean = String(rawCode || "").replace(/\s+/g, "").trim();
+        if (!ean || !eanInfoBox || !eanInfoContent) return;
 
-    return null;
-  }
+        if (eanInputEl) eanInputEl.value = ean;
+        eanInfoBox.style.display = "block";
+        eanInfoContent.innerHTML = `<div>Skanuję i szukam w sieci kodu <strong>${ean}</strong>...</div>`;
 
-  async function showEanInfo(rawCode) {
-    const ean = String(rawCode || "").replace(/\s+/g, "").trim();
-    if (!ean || !eanInfoBox || !eanInfoContent) return;
+        const info = await fetchProductByEan(ean);
 
-    if (eanInputEl) eanInputEl.value = ean;
-    eanInfoBox.style.display = "block";
-    eanInfoContent.innerHTML = `<div>Skanuję i szukam w sieci kodu <strong>${ean}</strong>...</div>`;
-
-    const info = await fetchProductByEan(ean);
-
-    if (!info) {
-      eanInfoContent.innerHTML = `
+        if (!info) {
+          eanInfoContent.innerHTML = `
         <div><strong>EAN:</strong> ${ean}</div>
         <div style="margin-top:4px;">Brak wpisu dla tego kodu w otwartych bazach EAN.</div>
       `;
-      return;
-    }
+          return;
+        }
 
-    const nameField = document.getElementById("prodName");
-    const descField = document.getElementById("prodDesc");
-    const marketPriceField = document.getElementById("prodMarketPrice");
+        const nameField = document.getElementById("prodName");
+        const descField = document.getElementById("prodDesc");
+        const marketPriceField = document.getElementById("prodMarketPrice");
 
-    eanInfoContent.innerHTML = `
+        eanInfoContent.innerHTML = `
       <div><strong>${info.title || "Produkt"}</strong> <span style="opacity:0.7;">(${info.source})</span></div>
       ${info.desc ? `<div style="margin-top:4px;">${info.desc}</div>` : ""}
       ${info.price ? `<div style="margin-top:4px;"><strong>Cena orientacyjna:</strong> ${info.price}</div>` : `<div style="margin-top:4px; opacity:0.75;">Brak ceny w bazie</div>`}
@@ -1998,154 +1998,156 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
     `;
 
-    document.getElementById("btnUseEanData")?.addEventListener("click", () => {
-      if (nameField && info.title) {
-        nameField.value = info.title;
-        nameField.dispatchEvent(new Event("input"));
+        document.getElementById("btnUseEanData")?.addEventListener("click", () => {
+          if (nameField && info.title) {
+            nameField.value = info.title;
+            nameField.dispatchEvent(new Event("input"));
+          }
+          if (descField && info.desc) {
+            descField.value = info.desc;
+            descField.dispatchEvent(new Event("input"));
+          }
+          if (marketPriceField && info.price) {
+            marketPriceField.value = info.price;
+            marketPriceField.dispatchEvent(new Event("input"));
+          }
+          eanInfoBox.style.display = "none";
+        });
+
+        document.getElementById("btnHideEanData")?.addEventListener("click", () => {
+          eanInfoBox.style.display = "none";
+        });
       }
-      if (descField && info.desc) {
-        descField.value = info.desc;
-        descField.dispatchEvent(new Event("input"));
+
+      function setEanValue(rawCode) {
+        const code = (rawCode || "").replace(/\s+/g, "").trim();
+        if (!code || !eanInputEl) return;
+        eanInputEl.value = code;
+        eanInputEl.dispatchEvent(new Event("input"));
+        showEanInfo(code);
       }
-      if (marketPriceField && info.price) {
-        marketPriceField.value = info.price;
-        marketPriceField.dispatchEvent(new Event("input"));
-      }
-      eanInfoBox.style.display = "none";
-    });
 
-    document.getElementById("btnHideEanData")?.addEventListener("click", () => {
-      eanInfoBox.style.display = "none";
-    });
-  }
-
-  function setEanValue(rawCode) {
-    const code = (rawCode || "").replace(/\s+/g, "").trim();
-    if (!code || !eanInputEl) return;
-    eanInputEl.value = code;
-    eanInputEl.dispatchEvent(new Event("input"));
-    showEanInfo(code);
-  }
-
-  document.getElementById("eanPhotoFile")?.addEventListener("change", async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const imgUrl = URL.createObjectURL(file);
-    try {
-      const res = await eanReader.decodeFromImageUrl(imgUrl);
-      setEanValue(res.getText());
-    } catch {
-      alert("Nie udało się odczytać EAN ze zdjęcia. Spróbuj wyraźniej lub użyj skanowania na żywo.");
-    } finally {
-      URL.revokeObjectURL(imgUrl);
-      e.target.value = "";
-    }
-  });
-
-  document.getElementById("btnScanEanLive")?.addEventListener("click", async () => {
-    if (!eanCamWrap || !eanVideoEl) return;
-    eanCamWrap.style.display = "block";
-    try {
-      await eanReader.decodeFromVideoDevice(null, eanVideoEl, (res) => {
-        if (res) {
+      document.getElementById("eanPhotoFile")?.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const imgUrl = URL.createObjectURL(file);
+        try {
+          const res = await eanReader.decodeFromImageUrl(imgUrl);
           setEanValue(res.getText());
-          eanReader.reset();
+        } catch {
+          alert("Nie udało się odczytać EAN ze zdjęcia. Spróbuj wyraźniej lub użyj skanowania na żywo.");
+        } finally {
+          URL.revokeObjectURL(imgUrl);
+          e.target.value = "";
+        }
+      });
+
+      document.getElementById("btnScanEanLive")?.addEventListener("click", async () => {
+        if (!eanCamWrap || !eanVideoEl) return;
+        eanCamWrap.style.display = "block";
+        try {
+          await eanReader.decodeFromVideoDevice(null, eanVideoEl, (res) => {
+            if (res) {
+              setEanValue(res.getText());
+              eanReader.reset();
+              eanCamWrap.style.display = "none";
+            }
+          });
+        } catch {
+          alert("Nie udało się uruchomić kamery (sprawdź uprawnienia i HTTPS).");
           eanCamWrap.style.display = "none";
         }
       });
-    } catch {
-      alert("Nie udało się uruchomić kamery (sprawdź uprawnienia i HTTPS).");
-      eanCamWrap.style.display = "none";
-    }
-  });
 
-  document.getElementById("btnCloseEanCam")?.addEventListener("click", () => {
-    eanReader.reset();
-    if (eanCamWrap) eanCamWrap.style.display = "none";
-  });
+      document.getElementById("btnCloseEanCam")?.addEventListener("click", () => {
+        eanReader.reset();
+        if (eanCamWrap) eanCamWrap.style.display = "none";
+      });
 
-  document.getElementById("btnLookupEanHere")?.addEventListener("click", () => {
-    const code = (eanInputEl?.value || "").trim();
-    if (!code) {
-      alert("Najpierw wpisz lub zeskanuj kod EAN.");
-      return;
-    }
-    showEanInfo(code);
-  });
-});
-</script>
-<script>
-window.sellOneUnit = function (prodId) {
-  const prod = state.products.find((p) => p.id === prodId);
-  if (!prod) return;
-  const avail = Math.max(0, Math.round(parseNum(prod.stock)));
-  if (avail <= 0) {
-    showToast("Brak sztuk na stanie!");
-    return;
-  }
-
-  const qtyEntered = prompt(
-    "Ile sztuk sprzedajesz? (" + prod.name + ", dostępne: " + avail + " szt.)",
-    "1"
-  );
-  if (qtyEntered === null) return;
-  const qty = Math.round(parseNum(qtyEntered));
-  if (!qty || qty < 1) {
-    showToast("Podaj poprawną liczbę sztuk (min. 1).");
-    return;
-  }
-  if (qty > avail) {
-    showToast("Za mało sztuk na stanie! Dostępne: " + avail + " szt.");
-    return;
-  }
-
-  const defaultSold = prod.price > 0 ? prod.price : prod.marketPrice;
-  const entered = prompt(
-    "Sprzedaż " + qty + " szt. (" + prod.name + ", zostało po sprzedaży: " + (avail - qty) + " szt.).\nZa ile sprzedano 1 sztukę?",
-    defaultSold ? String(defaultSold) : ""
-  );
-  if (entered === null) return;
-  const soldPrice = parseNum(entered);
-
-  const channelChoice = prompt(
-    "Gdzie sprzedano? Wpisz:\nShopify, Allegro, OLX, Vinted, Facebook lub Targ",
-    prod.channels && prod.channels[0] ? prod.channels[0] : "Targ"
-  );
-  if (channelChoice === null) return;
-  const soldChannel = channelChoice.trim() || "Targ";
-
-  prod.stock = avail - qty;
-  if (prod.stock <= 0) {
-    prod.stock = 0;
-    prod.listed = false;
-  }
-
-  for (let i = 0; i < qty; i++) {
-    state.soldLogs.unshift({
-      id: uid(),
-      productId: prod.id,
-      palletId: prod.palletId || "",
-      name: prod.name,
-      code: prod.code || "",
-      brand: prod.brand || "",
-      model: prod.model || "",
-      cost: parseNum(prod.cost),
-      soldPrice,
-      soldChannel,
-      soldDate: todayStr(),
-      returned: false
+      document.getElementById("btnLookupEanHere")?.addEventListener("click", () => {
+        const code = (eanInputEl?.value || "").trim();
+        if (!code) {
+          alert("Najpierw wpisz lub zeskanuj kod EAN.");
+          return;
+        }
+        showEanInfo(code);
+      });
     });
-  }
+  </script>
+  <script>
+    window.sellOneUnit = function (prodId) {
+      const prod = state.products.find((p) => p.id === prodId);
+      if (!prod) return;
+      const avail = Math.max(0, Math.round(parseNum(prod.stock)));
+      if (avail <= 0) {
+        showToast("Brak sztuk na stanie!");
+        return;
+      }
 
-  saveState();
-  renderAll();
+      const qtyEntered = prompt(
+        "Ile sztuk sprzedajesz? (" + prod.name + ", dostępne: " + avail + " szt.)",
+        "1"
+      );
+      if (qtyEntered === null) return;
+      const qty = Math.round(parseNum(qtyEntered));
+      if (!qty || qty < 1) {
+        showToast("Podaj poprawną liczbę sztuk (min. 1).");
+        return;
+      }
+      if (qty > avail) {
+        showToast("Za mało sztuk na stanie! Dostępne: " + avail + " szt.");
+        return;
+      }
 
-  if (prod.stock === 0) {
-    showToast("Sprzedano ostatnie sztuki — zdjęto ze sprzedaży");
-  } else {
-    showToast("Sprzedano " + qty + " szt. — zostało: " + prod.stock + " szt.");
-  }
-};
+      const defaultUnit = prod.price > 0 ? prod.price : prod.marketPrice;
+      const defaultTotal = defaultUnit ? (defaultUnit * qty).toFixed(2) : "";
+      const entered = prompt(
+        "Sprzedaż " + qty + " szt. (" + prod.name + ", zostało po sprzedaży: " + (avail - qty) + " szt.).\nJaka łączna kwota za wszystkie " + qty + " szt.?",
+        defaultTotal
+      );
+      if (entered === null) return;
+      const totalSold = parseNum(entered);
+      const unitSoldPrice = qty > 0 ? totalSold / qty : totalSold;
+
+      const channelChoice = prompt(
+        "Gdzie sprzedano? Wpisz:\nShopify, Allegro, OLX, Vinted, Facebook lub Targ",
+        prod.channels && prod.channels[0] ? prod.channels[0] : "Targ"
+      );
+      if (channelChoice === null) return;
+      const soldChannel = channelChoice.trim() || "Targ";
+
+      prod.stock = avail - qty;
+      if (prod.stock <= 0) {
+        prod.stock = 0;
+        prod.listed = false;
+      }
+
+      for (let i = 0; i < qty; i++) {
+        state.soldLogs.unshift({
+          id: uid(),
+          productId: prod.id,
+          palletId: prod.palletId || "",
+          name: prod.name,
+          code: prod.code || "",
+          brand: prod.brand || "",
+          model: prod.model || "",
+          cost: parseNum(prod.cost),
+          soldPrice,
+          soldChannel,
+          soldDate: todayStr(),
+          returned: false
+        });
+      }
+
+      saveState();
+      renderAll();
+
+      if (prod.stock === 0) {
+        showToast("Sprzedano ostatnie sztuki — zdjęto ze sprzedaży");
+      } else {
+        showToast("Sprzedano " + qty + " szt. — zostało: " + prod.stock + " szt.");
+      }
+    };
 
     /* ZWROTY */
     window.prepareReturnForSale = function (saleId) {
@@ -3105,106 +3107,106 @@ window.sellOneUnit = function (prodId) {
 </script>
 <script src="https://unpkg.com/@zxing/library@latest"></script>
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-  if (!window.ZXing) return;
+  document.addEventListener("DOMContentLoaded", () => {
+    if (!window.ZXing) return;
 
-  const eanReader = new ZXing.BrowserMultiFormatReader();
-  const eanInputEl = document.getElementById("eanInput");
-  const eanCamWrap = document.getElementById("eanCameraWrap");
-  const eanVideoEl = document.getElementById("eanVideoPreview");
-  const eanInfoBox = document.getElementById("eanInfoBox");
-  const eanInfoContent = document.getElementById("eanInfoContent");
+    const eanReader = new ZXing.BrowserMultiFormatReader();
+    const eanInputEl = document.getElementById("eanInput");
+    const eanCamWrap = document.getElementById("eanCameraWrap");
+    const eanVideoEl = document.getElementById("eanVideoPreview");
+    const eanInfoBox = document.getElementById("eanInfoBox");
+    const eanInfoContent = document.getElementById("eanInfoContent");
 
-  async function fetchProductByEan(ean) {
-    try {
-      const r1 = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
-      if (r1.ok) {
-        const d1 = await r1.json();
-        if (d1 && d1.status === 1 && d1.product) {
-          const p = d1.product;
-          const title = p.product_name_pl || p.product_name || p.generic_name || "";
-          const brand = p.brands || "";
-          const qty = p.quantity || "";
-          const img = p.image_front_small_url || p.image_url || "";
-          if (title || brand) {
+    async function fetchProductByEan(ean) {
+      try {
+        const r1 = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
+        if (r1.ok) {
+          const d1 = await r1.json();
+          if (d1 && d1.status === 1 && d1.product) {
+            const p = d1.product;
+            const title = p.product_name_pl || p.product_name || p.generic_name || "";
+            const brand = p.brands || "";
+            const qty = p.quantity || "";
+            const img = p.image_front_small_url || p.image_url || "";
+            if (title || brand) {
+              return {
+                title: [brand, title].filter(Boolean).join(" - "),
+                desc: [qty, p.categories].filter(Boolean).join(" | "),
+                price: "",
+                img,
+                source: "OpenFoodFacts"
+              };
+            }
+          }
+        }
+      } catch (_) { }
+
+      try {
+        const r2 = await fetch(`https://world.openbeautyfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
+        if (r2.ok) {
+          const d2 = await r2.json();
+          if (d2 && d2.status === 1 && d2.product) {
+            const p = d2.product;
+            const title = p.product_name_pl || p.product_name || "";
+            const brand = p.brands || "";
+            const qty = p.quantity || "";
+            const img = p.image_front_small_url || p.image_url || "";
+            if (title || brand) {
+              return {
+                title: [brand, title].filter(Boolean).join(" - "),
+                desc: [qty, p.categories].filter(Boolean).join(" | "),
+                price: "",
+                img,
+                source: "OpenBeautyFacts"
+              };
+            }
+          }
+        }
+      } catch (_) { }
+
+      try {
+        const r3 = await fetch(`https://api.upcitemdb.com/prod/trial/lookup?upc=${encodeURIComponent(ean)}`);
+        if (r3.ok) {
+          const d3 = await r3.json();
+          const item = d3?.items?.[0];
+          if (item && (item.title || item.description || item.lowest_recorded_price)) {
             return {
-              title: [brand, title].filter(Boolean).join(" - "),
-              desc: [qty, p.categories].filter(Boolean).join(" | "),
-              price: "",
-              img,
-              source: "OpenFoodFacts"
+              title: item.title || item.brand || "",
+              desc: item.description || [item.brand, item.model, item.color].filter(Boolean).join(" | "),
+              price: item.lowest_recorded_price || item.highest_recorded_price || "",
+              img: item.images?.[0] || "",
+              source: "UPCitemdb"
             };
           }
         }
-      }
-    } catch (_) {}
+      } catch (_) { }
 
-    try {
-      const r2 = await fetch(`https://world.openbeautyfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
-      if (r2.ok) {
-        const d2 = await r2.json();
-        if (d2 && d2.status === 1 && d2.product) {
-          const p = d2.product;
-          const title = p.product_name_pl || p.product_name || "";
-          const brand = p.brands || "";
-          const qty = p.quantity || "";
-          const img = p.image_front_small_url || p.image_url || "";
-          if (title || brand) {
-            return {
-              title: [brand, title].filter(Boolean).join(" - "),
-              desc: [qty, p.categories].filter(Boolean).join(" | "),
-              price: "",
-              img,
-              source: "OpenBeautyFacts"
-            };
-          }
-        }
-      }
-    } catch (_) {}
+      return null;
+    }
 
-    try {
-      const r3 = await fetch(`https://api.upcitemdb.com/prod/trial/lookup?upc=${encodeURIComponent(ean)}`);
-      if (r3.ok) {
-        const d3 = await r3.json();
-        const item = d3?.items?.[0];
-        if (item && (item.title || item.description || item.lowest_recorded_price)) {
-          return {
-            title: item.title || item.brand || "",
-            desc: item.description || [item.brand, item.model, item.color].filter(Boolean).join(" | "),
-            price: item.lowest_recorded_price || item.highest_recorded_price || "",
-            img: item.images?.[0] || "",
-            source: "UPCitemdb"
-          };
-        }
-      }
-    } catch (_) {}
+    async function showEanInfo(rawCode) {
+      const ean = String(rawCode || "").replace(/\s+/g, "").trim();
+      if (!ean || !eanInfoBox || !eanInfoContent) return;
 
-    return null;
-  }
+      if (eanInputEl) eanInputEl.value = ean;
+      eanInfoBox.style.display = "block";
+      eanInfoContent.innerHTML = `<div>Skanuję i szukam w sieci kodu <strong>${ean}</strong>...</div>`;
 
-  async function showEanInfo(rawCode) {
-    const ean = String(rawCode || "").replace(/\s+/g, "").trim();
-    if (!ean || !eanInfoBox || !eanInfoContent) return;
+      const info = await fetchProductByEan(ean);
 
-    if (eanInputEl) eanInputEl.value = ean;
-    eanInfoBox.style.display = "block";
-    eanInfoContent.innerHTML = `<div>Skanuję i szukam w sieci kodu <strong>${ean}</strong>...</div>`;
-
-    const info = await fetchProductByEan(ean);
-
-    if (!info) {
-      eanInfoContent.innerHTML = `
+      if (!info) {
+        eanInfoContent.innerHTML = `
         <div><strong>EAN:</strong> ${ean}</div>
         <div style="margin-top:4px;">Brak wpisu dla tego kodu w otwartych bazach EAN.</div>
       `;
-      return;
-    }
+        return;
+      }
 
-    const nameField = document.getElementById("prodName");
-    const descField = document.getElementById("prodDesc");
-    const marketPriceField = document.getElementById("prodMarketPrice");
+      const nameField = document.getElementById("prodName");
+      const descField = document.getElementById("prodDesc");
+      const marketPriceField = document.getElementById("prodMarketPrice");
 
-    eanInfoContent.innerHTML = `
+      eanInfoContent.innerHTML = `
       <div><strong>${info.title || "Produkt"}</strong> <span style="opacity:0.7;">(${info.source})</span></div>
       ${info.desc ? `<div style="margin-top:4px;">${info.desc}</div>` : ""}
       ${info.price ? `<div style="margin-top:4px;"><strong>Cena orientacyjna:</strong> ${info.price}</div>` : `<div style="margin-top:4px; opacity:0.75;">Brak ceny w bazie</div>`}
@@ -3215,79 +3217,79 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
     `;
 
-    document.getElementById("btnUseEanData")?.addEventListener("click", () => {
-      if (nameField && info.title) {
-        nameField.value = info.title;
-        nameField.dispatchEvent(new Event("input"));
-      }
-      if (descField && info.desc) {
-        descField.value = info.desc;
-        descField.dispatchEvent(new Event("input"));
-      }
-      if (marketPriceField && info.price) {
-        marketPriceField.value = info.price;
-        marketPriceField.dispatchEvent(new Event("input"));
-      }
-      eanInfoBox.style.display = "none";
-    });
-
-    document.getElementById("btnHideEanData")?.addEventListener("click", () => {
-      eanInfoBox.style.display = "none";
-    });
-  }
-
-  function setEanValue(rawCode) {
-    const code = (rawCode || "").replace(/\s+/g, "").trim();
-    if (!code || !eanInputEl) return;
-    eanInputEl.value = code;
-    eanInputEl.dispatchEvent(new Event("input"));
-    showEanInfo(code);
-  }
-
-  document.getElementById("eanPhotoFile")?.addEventListener("change", async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const imgUrl = URL.createObjectURL(file);
-    try {
-      const res = await eanReader.decodeFromImageUrl(imgUrl);
-      setEanValue(res.getText());
-    } catch {
-      alert("Nie udało się odczytać EAN ze zdjęcia. Spróbuj wyraźniej lub użyj skanowania na żywo.");
-    } finally {
-      URL.revokeObjectURL(imgUrl);
-      e.target.value = "";
-    }
-  });
-
-  document.getElementById("btnScanEanLive")?.addEventListener("click", async () => {
-    if (!eanCamWrap || !eanVideoEl) return;
-    eanCamWrap.style.display = "block";
-    try {
-      await eanReader.decodeFromVideoDevice(null, eanVideoEl, (res) => {
-        if (res) {
-          setEanValue(res.getText());
-          eanReader.reset();
-          eanCamWrap.style.display = "none";
+      document.getElementById("btnUseEanData")?.addEventListener("click", () => {
+        if (nameField && info.title) {
+          nameField.value = info.title;
+          nameField.dispatchEvent(new Event("input"));
         }
+        if (descField && info.desc) {
+          descField.value = info.desc;
+          descField.dispatchEvent(new Event("input"));
+        }
+        if (marketPriceField && info.price) {
+          marketPriceField.value = info.price;
+          marketPriceField.dispatchEvent(new Event("input"));
+        }
+        eanInfoBox.style.display = "none";
       });
-    } catch {
-      alert("Nie udało się uruchomić kamery (sprawdź uprawnienia i HTTPS).");
-      eanCamWrap.style.display = "none";
-    }
-  });
 
-  document.getElementById("btnCloseEanCam")?.addEventListener("click", () => {
-    eanReader.reset();
-    if (eanCamWrap) eanCamWrap.style.display = "none";
-  });
-
-  document.getElementById("btnLookupEanHere")?.addEventListener("click", () => {
-    const code = (eanInputEl?.value || "").trim();
-    if (!code) {
-      alert("Najpierw wpisz lub zeskanuj kod EAN.");
-      return;
+      document.getElementById("btnHideEanData")?.addEventListener("click", () => {
+        eanInfoBox.style.display = "none";
+      });
     }
-    showEanInfo(code);
+
+    function setEanValue(rawCode) {
+      const code = (rawCode || "").replace(/\s+/g, "").trim();
+      if (!code || !eanInputEl) return;
+      eanInputEl.value = code;
+      eanInputEl.dispatchEvent(new Event("input"));
+      showEanInfo(code);
+    }
+
+    document.getElementById("eanPhotoFile")?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const imgUrl = URL.createObjectURL(file);
+      try {
+        const res = await eanReader.decodeFromImageUrl(imgUrl);
+        setEanValue(res.getText());
+      } catch {
+        alert("Nie udało się odczytać EAN ze zdjęcia. Spróbuj wyraźniej lub użyj skanowania na żywo.");
+      } finally {
+        URL.revokeObjectURL(imgUrl);
+        e.target.value = "";
+      }
+    });
+
+    document.getElementById("btnScanEanLive")?.addEventListener("click", async () => {
+      if (!eanCamWrap || !eanVideoEl) return;
+      eanCamWrap.style.display = "block";
+      try {
+        await eanReader.decodeFromVideoDevice(null, eanVideoEl, (res) => {
+          if (res) {
+            setEanValue(res.getText());
+            eanReader.reset();
+            eanCamWrap.style.display = "none";
+          }
+        });
+      } catch {
+        alert("Nie udało się uruchomić kamery (sprawdź uprawnienia i HTTPS).");
+        eanCamWrap.style.display = "none";
+      }
+    });
+
+    document.getElementById("btnCloseEanCam")?.addEventListener("click", () => {
+      eanReader.reset();
+      if (eanCamWrap) eanCamWrap.style.display = "none";
+    });
+
+    document.getElementById("btnLookupEanHere")?.addEventListener("click", () => {
+      const code = (eanInputEl?.value || "").trim();
+      if (!code) {
+        alert("Najpierw wpisz lub zeskanuj kod EAN.");
+        return;
+      }
+      showEanInfo(code);
+    });
   });
-});
 </script>
