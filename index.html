@@ -799,8 +799,8 @@
               </div>
 
               <div style="margin-top:10px;">
-                <label for="prodPhoto">Zdjęcie produktu (aparat lub galeria)</label>
-                <input id="prodPhoto" type="file" accept="image/*" capture="environment" />
+                <label for="prodPhoto">Zdjęcia produktu (aparat lub galeria — możesz wybrać kilka)</label>
+                <input id="prodPhoto" type="file" accept="image/*" capture="environment" multiple />
                 <img id="prodPhotoPreview" class="photo-preview" alt="Podgląd zdjęcia" />
               </div>
               <div style="margin-top:10px;">
@@ -1146,6 +1146,7 @@
 
     let currentPeriod = "day";
     let currentPhotoData = "";
+    let currentPhotoList = [];
     let editPhotoData = "";
     let storageAvailable = false;
     let cloudSyncTimer = null;
@@ -1708,17 +1709,25 @@
     }
 
     document.getElementById("prodPhoto").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) {
-        currentPhotoData = "";
-        document.getElementById("prodPhotoPreview").style.display = "none";
+      const files = Array.from(e.target.files || []);
+      currentPhotoList = [];
+      currentPhotoData = "";
+      const prev = document.getElementById("prodPhotoPreview");
+      if (!files.length) {
+        if (prev) prev.style.display = "none";
         return;
       }
-      compressPhotoFile(file, (dataUrl) => {
-        currentPhotoData = dataUrl;
-        const prev = document.getElementById("prodPhotoPreview");
-        prev.src = currentPhotoData;
-        prev.style.display = "block";
+      files.forEach((file) => {
+        compressPhotoFile(file, (dataUrl) => {
+          currentPhotoList.push(dataUrl);
+          if (!currentPhotoData) {
+            currentPhotoData = dataUrl;
+          }
+          if (prev) {
+            prev.src = currentPhotoData;
+            prev.style.display = "block";
+          }
+        });
       });
     });
 
@@ -1770,6 +1779,8 @@
         price,
         desc,
         photo: currentPhotoData,
+        
+images: currentPhotoList.length ? currentPhotoList.slice() : (currentPhotoData ? [currentPhotoData] : []),
         channels: [],
         listed: false
       });
@@ -1786,6 +1797,7 @@
       document.getElementById("prodDesc").value = "";
       document.getElementById("prodPhoto").value = "";
       currentPhotoData = "";
+      currentPhotoList = [];
       document.getElementById("prodPhotoPreview").style.display = "none";
       window.updateProductMarginPreview();
 
