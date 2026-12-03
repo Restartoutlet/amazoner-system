@@ -831,6 +831,7 @@
               <input id="searchProd" type="text" placeholder="Szukaj po nazwie, SKU, marce, modelu lub opisie..."
                 style="margin-bottom:10px;" oninput="renderWarehouseAndSales()" />
               <div id="warehouseList"></div>
+              <div id="warehouseSummary" style="margin-bottom:10px;"></div>
             </div>
           </section>
 
@@ -2287,7 +2288,30 @@
           (pr.desc || "").toLowerCase().includes(q)
         );
       });
-
+      const whSummaryBox = document.getElementById("warehouseSummary");
+      if (whSummaryBox) {
+        const whItemsCount = inWarehouse.length;
+        const whQtyTotal = inWarehouse.reduce(
+          (s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))),
+          0
+        );
+        const whCostTotal = inWarehouse.reduce(
+          (s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))) * parseNum(pr.unitCost ?? pr.cost ?? 0),
+          0
+        );
+        const whSellTotal = inWarehouse.reduce(
+          (s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))) * parseNum(pr.price ?? 0),
+          0
+        );
+        const whMarginTotal = whSellTotal - whCostTotal;
+        whSummaryBox.innerHTML =
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">' +
+          '<div class="mini-stat"><div class="ms-l">Pozycji na stanie</div><div class="ms-v">' + whItemsCount + '</div></div>' +
+          '<div class="mini-stat"><div class="ms-l">Sztuk na stanie</div><div class="ms-v">' + whQtyTotal + ' szt.</div></div>' +
+          '<div class="mini-stat"><div class="ms-l">Wartość kosztowa</div><div class="ms-v">' + fmtPLN(whCostTotal) + '</div></div>' +
+          '<div class="mini-stat"><div class="ms-l">Wartość z marżą</div><div class="ms-v">' + fmtPLN(whSellTotal) + ' <span class="meta">(' + (whMarginTotal >= 0 ? '+' : '') + fmtPLN(whMarginTotal) + ')</span></div></div>' +
+          '</div>';
+      }
       if (!inWarehouse.length) {
         whBox.innerHTML = '<div class="meta">Brak produktów na stanie w magazynie.</div>';
       } else {
