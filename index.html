@@ -799,16 +799,16 @@
               </div>
 
               <div style="margin-top:10px;">
-                <label for="prodPhoto">Zdjęcia produktu (aparat lub galeria — możesz wybrać kilka)</label>
-                <input id="prodPhoto" type="file" accept="image/*"" multiple />
-                <img id="prodPhotoPreview" class="photo-preview" alt="Podgląd zdjęcia" />
+                <div>Zdjęcia produktu (kliknij „+” — aparat lub galeria)</div>
+                <input id="prodPhoto" type="file" accept="image/*" multiple style="display:none;" />
+                <div id="prodSlotGrid" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"></div>
               </div>
               <div style="margin-top:10px;">
                 <label for="eanInput">Kod EAN / kreskowy</label>
                 <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:4px;">
                   <input id="eanInput" type="text" placeholder="Kod EAN / kreskowy..."
                     style="flex:1; min-width:160px;" />
-                  <button type="button" class="btn" id="btnScanEanLive">📷 Na żywo</button>
+                  <button type="button" class="btn" id="btnScanEanLive">📷 SKANUJ EAN<button>
                   <label class="btn" style="cursor:pointer; margin:0;">
                     🖼️ Zdjęcie EAN
                     <input type="file" id="eanPhotoFile" accept="image/*" capture="environment" style="display:none;" />
@@ -1708,28 +1708,52 @@
       reader.readAsDataURL(file);
     }
 
+    let activeProdSlot = 0;
+
+    function renderProdSlots() {
+      const grid = document.getElementById("prodSlotGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      for (let i = 0; i < 5; i++) {
+        const src = currentPhotoList[i] || "";
+        const box = document.createElement("div");
+        box.style.cssText = "width:68px;height:68px;border:1px dashed #666;border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;overflow:hidden;background:#1b2230;";
+        if (src) {
+          box.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover;" /><span data-del="${i}" style="position:absolute;top:2px;right:4px;background:#000a;color:#fff;padding:0 5px;border-radius:4px;font-size:12px;">×</span>`;
+        } else {
+          box.innerHTML = `<span style="font-size:24px;color:#aaa;">+</span>`;
+        }
+        box.addEventListener("click", (ev) => {
+          const delIdx = ev.target.getAttribute("data-del");
+          if (delIdx !== null) {
+            ev.stopPropagation();
+            currentPhotoList.splice(Number(delIdx), 1);
+            currentPhotoData = currentPhotoList[0] || "";
+            renderProdSlots();
+            return;
+          }
+          activeProdSlot = i;
+          document.getElementById("prodPhoto").click();
+        });
+        grid.appendChild(box);
+      }
+    }
+
     document.getElementById("prodPhoto").addEventListener("change", (e) => {
       const files = Array.from(e.target.files || []);
-      currentPhotoList = [];
-      currentPhotoData = "";
-      const prev = document.getElementById("prodPhotoPreview");
-      if (!files.length) {
-        if (prev) prev.style.display = "none";
-        return;
-      }
-      files.forEach((file) => {
+      if (!files.length) return;
+      files.forEach((file, offset) => {
+        const targetIdx = Math.min(4, activeProdSlot + offset);
         compressPhotoFile(file, (dataUrl) => {
-          currentPhotoList.push(dataUrl);
-          if (!currentPhotoData) {
-            currentPhotoData = dataUrl;
-          }
-          if (prev) {
-            prev.src = currentPhotoData;
-            prev.style.display = "block";
-          }
+          currentPhotoList[targetIdx] = dataUrl;
+          currentPhotoData = currentPhotoList[0] || "";
+          renderProdSlots();
         });
       });
+      e.target.value = "";
     });
+
+    renderProdSlots();
 
     document.getElementById("editPhoto").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
@@ -1779,8 +1803,8 @@
         price,
         desc,
         photo: currentPhotoData,
-        
-images: currentPhotoList.length ? currentPhotoList.slice() : (currentPhotoData ? [currentPhotoData] : []),
+
+        images: currentPhotoList.length ? currentPhotoList.slice() : (currentPhotoData ? [currentPhotoData] : []),
         channels: [],
         listed: false
       });
