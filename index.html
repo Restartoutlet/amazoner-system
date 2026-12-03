@@ -1969,7 +1969,8 @@
         pr.palletId = document.getElementById("editPallet").value || "";
         pr.desc = document.getElementById("editDesc").value.trim();
         pr.photo = editPhotoData;
-
+        pr.images = [...editPhotoList];
+        pr.photo = editPhotoList[0] || "";
         if (pr.stock > 0 && Array.isArray(pr.channels) && pr.channels.length > 0) {
           pr.listed = true;
         }
