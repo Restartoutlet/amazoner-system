@@ -168,6 +168,25 @@
       background: var(--surface);
       color: var(--text);
       font-size: 0.94rem;
+      color-scheme: dark;
+    }
+
+    input[type="date"],
+    input[type="month"] {
+      cursor: pointer;
+      border-color: #475569;
+      background: #132038;
+      font-weight: 600;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="month"]::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      filter: invert(1) brightness(1.3);
+      opacity: 0.95;
+      padding: 3px;
+      border-radius: 6px;
+      background-color: rgba(15, 23, 42, 0.25);
     }
 
     input:focus,
@@ -648,7 +667,7 @@
                   <input id="palSupplier" type="text" placeholder="np. Hurtownia Zwrotów / Niemcy" />
                 </div>
                 <div>
-                  <label for="palDate">Data przyjęcia</label>
+                  <label for="palDate">Data przyjęcia (kliknij aby wybrać)</label>
                   <input id="palDate" type="date" />
                 </div>
                 <div>
@@ -844,7 +863,7 @@
                   <input id="retAmount" type="text" inputmode="decimal" placeholder="np. 149.00" />
                 </div>
                 <div>
-                  <label for="retDate">Data przyjęcia zwrotu</label>
+                  <label for="retDate">Data przyjęcia zwrotu (kliknij aby wybrać)</label>
                   <input id="retDate" type="date" />
                 </div>
                 <div>
@@ -909,7 +928,7 @@
                   <input id="expAmount" type="text" inputmode="decimal" placeholder="np. 180" />
                 </div>
                 <div>
-                  <label for="expDate">Data</label>
+                  <label for="expDate">Data (kliknij aby wybrać)</label>
                   <input id="expDate" type="date" />
                 </div>
               </div>
@@ -935,11 +954,11 @@
 
               <div class="grid-2" style="margin-bottom:10px; align-items:end;">
                 <div id="periodDateWrap">
-                  <label for="periodDateInput">Wybierz datę</label>
+                  <label for="periodDateInput">Wybierz datę (kliknij aby otworzyć kalendarz)</label>
                   <input id="periodDateInput" type="date" />
                 </div>
                 <div id="periodMonthWrap" style="display:none;">
-                  <label for="periodMonthInput">Wybierz miesiąc</label>
+                  <label for="periodMonthInput">Wybierz miesiąc (kliknij aby otworzyć kalendarz)</label>
                   <input id="periodMonthInput" type="month" />
                 </div>
                 <div class="meta" id="periodRangeInfo"
@@ -981,6 +1000,30 @@
       <button class="tab-btn" data-tab="tab-koszty" type="button">Koszty</button>
       <button class="tab-btn" data-tab="tab-finanse" type="button">Finanse</button>
     </nav>
+  </div>
+
+  <!-- MODAL WYBORU DATY SPRZEDAŻY (KALENDARZ) -->
+  <div class="modal-backdrop" id="saleDateModal">
+    <div class="modal-box" style="max-width:400px;">
+      <div class="item-top" style="margin-bottom:10px;">
+        <h2 style="margin:0;">Wybierz datę sprzedaży</h2>
+        <button class="btn btn-ghost btn-sm" id="closeSaleDateBtn" type="button">Zamknij</button>
+      </div>
+      <div class="meta" style="margin-bottom:8px;">
+        Kliknij pole daty, aby wybrać dzień z kalendarza.
+      </div>
+      <div>
+        <label for="saleDatePickerInput">Data sprzedaży</label>
+        <input id="saleDatePickerInput" type="date" />
+      </div>
+      <div class="row-actions" style="justify-content:space-between; margin-top:14px;">
+        <button class="btn btn-ghost btn-sm" id="saleDateTodayBtn" type="button">Dzisiaj</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-ghost btn-sm" id="saleDateCancelBtn" type="button">Anuluj</button>
+          <button class="btn btn-green btn-sm" id="saleDateConfirmBtn" type="button">Zatwierdź datę</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL EDYCJI KARTY PRODUKTU -->
@@ -1146,6 +1189,82 @@
     });
 
     let state = emptyData();
+
+    /* OTWÓRZ KALENDARZ PO KLIKNIĘCIU W POLE DATY */
+    function bindDatePickerOpeners() {
+      document.querySelectorAll('input[type="date"], input[type="month"]').forEach((inp) => {
+        if (inp.dataset.pickerBound) return;
+        inp.dataset.pickerBound = "1";
+        inp.addEventListener("click", () => {
+          if (typeof inp.showPicker === "function") {
+            try {
+              inp.showPicker();
+            } catch (_) {}
+          }
+        });
+      });
+    }
+
+    function pickSaleDateFromCalendar(defaultDate) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("saleDateModal");
+        const input = document.getElementById("saleDatePickerInput");
+        const btnOk = document.getElementById("saleDateConfirmBtn");
+        const btnCancel = document.getElementById("saleDateCancelBtn");
+        const btnClose = document.getElementById("closeSaleDateBtn");
+        const btnToday = document.getElementById("saleDateTodayBtn");
+
+        const fallback = /^\d{4}-\d{2}-\d{2}$/.test(defaultDate || "") ? defaultDate : todayStr();
+        input.value = fallback;
+        modal.classList.add("open");
+
+        setTimeout(() => {
+          input.focus();
+          if (typeof input.showPicker === "function") {
+            try {
+              input.showPicker();
+            } catch (_) {}
+          }
+        }, 60);
+
+        function cleanup(result) {
+          modal.classList.remove("open");
+          btnOk.removeEventListener("click", onOk);
+          btnCancel.removeEventListener("click", onCancel);
+          btnClose.removeEventListener("click", onCancel);
+          btnToday.removeEventListener("click", onToday);
+          modal.removeEventListener("click", onBackdrop);
+          resolve(result);
+        }
+
+        function onOk() {
+          const val = input.value;
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(val || "")) {
+            showToast("Wybierz poprawną datę z kalendarza.");
+            return;
+          }
+          cleanup(val);
+        }
+
+        function onCancel() {
+          cleanup(null);
+        }
+
+        function onToday() {
+          input.value = todayStr();
+        }
+
+        function onBackdrop(ev) {
+          if (ev.target === modal) cleanup(null);
+        }
+
+        btnOk.addEventListener("click", onOk);
+        btnCancel.addEventListener("click", onCancel);
+        btnClose.addEventListener("click", onCancel);
+        btnToday.addEventListener("click", onToday);
+        modal.addEventListener("click", onBackdrop);
+      });
+    }
 
     /* SUPABASE REST API */
     function supaHeaders() {
@@ -1768,19 +1887,7 @@
       showToast("Przeniesiono do zakładki Sprzedaż");
     };
 
-    function normalizeSoldDate(rawVal) {
-      if (rawVal === null || rawVal === undefined) return todayStr();
-      const trimmed = String(rawVal).trim();
-      if (!trimmed) return todayStr();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
-      const plMatch = trimmed.match(/^(\d{2})[./-](\d{2})[./-](\d{4})$/);
-      if (plMatch) {
-        return `${plMatch[3]}-${plMatch[2]}-${plMatch[1]}`;
-      }
-      return null;
-    }
-
-    window.sellOneUnit = function (prodId) {
+    window.sellOneUnit = async function (prodId) {
       const prod = state.products.find((p) => p.id === prodId);
       if (!prod) return;
       const avail = Math.max(0, Math.round(parseNum(prod.stock)));
@@ -1821,15 +1928,8 @@
       if (channelChoice === null) return;
       const soldChannel = channelChoice.trim() || "Targ";
 
-      const datePrompt = prompt(
-        "Data sprzedaży (RRRR-MM-DD, np. 2026-12-01). Kliknij Anuluj lub zostaw dzisiejszą, aby użyć dziś:",
-        todayStr()
-      );
-      const soldDate = normalizeSoldDate(datePrompt);
-      if (!soldDate) {
-        showToast("Nieprawidłowy format daty — użyj RRRR-MM-DD (np. 2026-12-01).");
-        return;
-      }
+      const soldDate = await pickSaleDateFromCalendar(todayStr());
+      if (!soldDate) return;
 
       prod.stock = avail - qty;
       if (prod.stock <= 0) {
@@ -3097,6 +3197,7 @@
       renderExpenses();
       renderReports();
       renderProdSlots();
+      bindDatePickerOpeners();
       window.updatePalletUnitPreview();
       window.updateProductMarginPreview();
     }
