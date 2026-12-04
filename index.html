@@ -168,25 +168,22 @@
       background: var(--surface);
       color: var(--text);
       font-size: 0.94rem;
-      color-scheme: dark;
     }
 
     input[type="date"],
     input[type="month"] {
+      color-scheme: dark;
       cursor: pointer;
-      border-color: #475569;
-      background: #132038;
-      font-weight: 600;
+      padding-right: 10px;
     }
 
     input[type="date"]::-webkit-calendar-picker-indicator,
     input[type="month"]::-webkit-calendar-picker-indicator {
+      filter: invert(1) brightness(2);
+      opacity: 1;
       cursor: pointer;
-      filter: invert(1) brightness(1.3);
-      opacity: 0.95;
-      padding: 3px;
-      border-radius: 6px;
-      background-color: rgba(15, 23, 42, 0.25);
+      width: 20px;
+      height: 20px;
     }
 
     input:focus,
@@ -626,7 +623,6 @@
 </head>
 
 <body>
-  <!-- APLIKACJA (BEZ EKRANU LOGOWANIA) -->
   <div id="appShell">
     <header>
       <div>
@@ -766,7 +762,6 @@
                 </div>
               </div>
 
-              <!-- UKRYTY INPUT DO SKANOWANIA FOTO PRODUKTU -->
               <input type="file" id="visualSearchPhotoInput" accept="image/*" capture="environment" style="display:none;" />
               <input type="file" id="eanPhotoFile" accept="image/*" style="display:none;" />
 
@@ -1113,6 +1108,8 @@
     const CLOUD_ROW_ID = "main_state";
 
     const STORAGE_KEY = "restart_system_v2_data";
+    const IDB_NAME = "restart_system_db";
+    const IDB_STORE = "app_state";
     const CHANNELS = ["Shopify", "Allegro", "OLX", "Vinted", "Facebook", "Targ", "Selmo"];
 
     const todayStr = () => {
@@ -1188,7 +1185,76 @@
       updatedAt: 0
     });
 
+    function normalizeProductsPhotos(products) {
+      if (!Array.isArray(products)) return [];
+      return products.map((p) => {
+        const imgs = Array.isArray(p.images)
+          ? p.images.filter(Boolean)
+          : (p.photo ? [p.photo] : []);
+        const mainPhoto = p.photo || imgs[0] || "";
+        return {
+          ...p,
+          images: imgs,
+          photo: mainPhoto
+        };
+      });
+    }
+
+    function normalizeState(raw) {
+      const d = raw || {};
+      return {
+        pallets: Array.isArray(d.pallets) ? d.pallets : [],
+        products: normalizeProductsPhotos(d.products),
+        soldLogs: Array.isArray(d.soldLogs) ? d.soldLogs : [],
+        returns: Array.isArray(d.returns) ? d.returns : [],
+        expenses: Array.isArray(d.expenses) ? d.expenses : [],
+        updatedAt: parseNum(d.updatedAt) || 0
+      };
+    }
+
     let state = emptyData();
+
+    /* INDEXEDDB (PEWNA PAMIĘĆ ZDJĘĆ) */
+    function openIdb() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) return reject(new Error("No IndexedDB"));
+        const req = window.indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function writeIdbState(dataObj) {
+      try {
+        const db = await openIdb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(dataObj, STORAGE_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (_) {}
+    }
+
+    async function readIdbState() {
+      try {
+        const db = await openIdb();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (_) {
+        return null;
+      }
+    }
 
     /* OTWÓRZ KALENDARZ PO KLIKNIĘCIU W POLE DATY */
     function bindDatePickerOpeners() {
@@ -1286,6 +1352,30 @@
       );
     }
 
+    function mergePreservePhotos(remoteProducts, localProducts) {
+      const localMap = new Map((localProducts || []).map((p) => [p.id, p]));
+      const merged = (remoteProducts || []).map((rp) => {
+        const lp = localMap.get(rp.id);
+        const rImgs = Array.isArray(rp.images) ? rp.images.filter(Boolean) : (rp.photo ? [rp.photo] : []);
+        const lImgs = lp && Array.isArray(lp.images) ? lp.images.filter(Boolean) : (lp && lp.photo ? [lp.photo] : []);
+        const chosenImgs = rImgs.length >= lImgs.length ? rImgs : lImgs;
+        const chosenPhoto = rp.photo || chosenImgs[0] || (lp && lp.photo) || "";
+        return {
+          ...rp,
+          images: chosenImgs,
+          photo: chosenPhoto
+        };
+      });
+
+      const remoteIds = new Set((remoteProducts || []).map((p) => p.id));
+      (localProducts || []).forEach((lp) => {
+        if (!remoteIds.has(lp.id)) {
+          merged.push(lp);
+        }
+      });
+      return normalizeProductsPhotos(merged);
+    }
+
     async function pullFromCloud(showFeedback = false) {
       if (isSyncingCloud) return;
       isSyncingCloud = true;
@@ -1310,21 +1400,23 @@
 
         const rows = await res.json();
         if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
-          const remote = rows[0].payload;
+          const remote = normalizeState(rows[0].payload);
           const remoteTime = parseNum(remote.updatedAt) || new Date(rows[0].updated_at || 0).getTime();
           const localTime = parseNum(state.updatedAt) || 0;
 
           if (!localTime || remoteTime >= localTime || showFeedback) {
             state = {
-              pallets: Array.isArray(remote.pallets) ? remote.pallets : [],
-              products: Array.isArray(remote.products) ? remote.products : [],
-              soldLogs: Array.isArray(remote.soldLogs) ? remote.soldLogs : [],
-              returns: Array.isArray(remote.returns) ? remote.returns : [],
-              expenses: Array.isArray(remote.expenses) ? remote.expenses : [],
-              updatedAt: remoteTime || Date.now()
+              pallets: remote.pallets,
+              products: mergePreservePhotos(remote.products, state.products),
+              soldLogs: remote.soldLogs,
+              returns: remote.returns,
+              expenses: remote.expenses,
+              updatedAt: Math.max(remoteTime || Date.now(), localTime)
             };
             writeLocalOnly(state);
             renderAll();
+          } else if (hasAnyBusinessData(state)) {
+            await pushToCloud(false);
           }
         } else if (hasAnyBusinessData(state)) {
           await pushToCloud(false);
@@ -1345,6 +1437,7 @@
       isSyncingCloud = true;
       setBadgeStatus("Zapis w chmurze...", "var(--accent)");
       try {
+        state = normalizeState(state);
         state.updatedAt = Date.now();
         writeLocalOnly(state);
 
@@ -1387,7 +1480,7 @@
       pullFromCloud(true);
     });
 
-    /* PAMIĘĆ LOKALNA + CHMURA */
+    /* PAMIĘĆ LOKALNA + INDEXEDDB + CHMURA */
     function checkStorage() {
       try {
         const k = "__rs_test__";
@@ -1400,17 +1493,13 @@
     }
 
     function writeLocalOnly(dataObj) {
+      const normalized = normalizeState(dataObj);
+      writeIdbState(normalized);
       if (!storageAvailable) return;
       try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(dataObj));
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
       } catch (e) {
-        try {
-          const light = {
-            ...dataObj,
-            products: (dataObj.products || []).map((p) => ({ ...p, photo: "", images: [] }))
-          };
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(light));
-        } catch (err2) {}
+        // Nie usuwamy zdjęć ze stanu — pełny stan ze zdjęciami jest w IndexedDB i chmurze
       }
     }
 
@@ -1419,21 +1508,14 @@
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
         if (!raw) return emptyData();
-        const d = JSON.parse(raw);
-        return {
-          pallets: Array.isArray(d.pallets) ? d.pallets : [],
-          products: Array.isArray(d.products) ? d.products : [],
-          soldLogs: Array.isArray(d.soldLogs) ? d.soldLogs : [],
-          returns: Array.isArray(d.returns) ? d.returns : [],
-          expenses: Array.isArray(d.expenses) ? d.expenses : [],
-          updatedAt: parseNum(d.updatedAt) || 0
-        };
+        return normalizeState(JSON.parse(raw));
       } catch (e) {
         return emptyData();
       }
     }
 
     function saveState() {
+      state = normalizeState(state);
       state.updatedAt = Date.now();
       writeLocalOnly(state);
       scheduleCloudPush();
@@ -1758,6 +1840,9 @@
       const price = parseNum(document.getElementById("prodPrice").value);
       const desc = document.getElementById("prodDesc").value.trim();
 
+      const cleanImgs = currentPhotoList.filter(Boolean);
+      const mainImg = currentPhotoData || cleanImgs[0] || "";
+
       state.products.unshift({
         id: uid(),
         palletId,
@@ -1770,8 +1855,8 @@
         marketPrice,
         price,
         desc,
-        photo: currentPhotoData,
-        images: currentPhotoList.length ? currentPhotoList.slice() : (currentPhotoData ? [currentPhotoData] : []),
+        photo: mainImg,
+        images: cleanImgs.length ? cleanImgs.slice() : (mainImg ? [mainImg] : []),
         channels: [],
         listed: false
       });
@@ -1815,9 +1900,9 @@
       document.getElementById("editPhoto").value = "";
 
       editPhotoList = Array.isArray(pr.images) && pr.images.length
-        ? [...pr.images]
+        ? pr.images.filter(Boolean)
         : (pr.photo ? [pr.photo] : []);
-      editPhotoData = editPhotoList[0] || "";
+      editPhotoData = pr.photo || editPhotoList[0] || "";
       const choice = document.getElementById("editSlotChoice");
       if (choice) choice.style.display = "none";
       renderEditSlots();
@@ -1839,6 +1924,8 @@
         return;
       }
 
+      const cleanImgs = editPhotoList.filter(Boolean);
+
       pr.name = newName;
       pr.code = document.getElementById("editCode").value.trim();
       pr.brand = document.getElementById("editBrand").value.trim();
@@ -1849,8 +1936,8 @@
       pr.price = parseNum(document.getElementById("editPrice").value);
       pr.palletId = document.getElementById("editPallet").value || "";
       pr.desc = document.getElementById("editDesc").value.trim();
-      pr.images = [...editPhotoList];
-      pr.photo = editPhotoList[0] || "";
+      pr.images = [...cleanImgs];
+      pr.photo = cleanImgs[0] || "";
       if (pr.stock > 0 && Array.isArray(pr.channels) && pr.channels.length > 0) {
         pr.listed = true;
       }
@@ -2019,6 +2106,7 @@
           price: parseNum(sale.soldPrice),
           desc: "Przywrócone ze zwrotu",
           photo: "",
+          images: [],
           channels: [],
           listed: false
         };
@@ -2353,6 +2441,15 @@
       return b || m || "";
     }
 
+    function getProductThumb(pr) {
+      if (!pr) return "";
+      if (pr.photo) return pr.photo;
+      if (Array.isArray(pr.images) && pr.images.length) {
+        return pr.images.find(Boolean) || "";
+      }
+      return "";
+    }
+
     function renderPallets() {
       const box = document.getElementById("palletsList");
       if (!state.pallets.length) {
@@ -2516,6 +2613,7 @@
             const brandModel = formatBrandModel(pr.brand, pr.model);
             const unitMargin = parseNum(pr.price) - parseNum(pr.cost);
             const stockProfit = st * unitMargin;
+            const thumbSrc = getProductThumb(pr);
             const chHtml = CHANNELS.map((ch) => {
               const checked = Array.isArray(pr.channels) && pr.channels.includes(ch) ? "checked" : "";
               return (
@@ -2535,9 +2633,9 @@
             return (
               '<div class="item-card">' +
               '<div class="item-top" style="gap:10px;">' +
-              (pr.photo
+              (thumbSrc
                 ? '<img src="' +
-                  pr.photo +
+                  thumbSrc +
                   '" class="thumb" alt="Foto" onclick="openPhotoModal(this.src)" title="Kliknij aby powiększyć" />'
                 : "") +
               '<div style="flex:1;">' +
@@ -2618,11 +2716,12 @@
           .map((pr) => {
             const chText = pr.channels && pr.channels.length ? pr.channels.join(", ") : "Brak kanału";
             const brandModel = formatBrandModel(pr.brand, pr.model);
+            const thumbSrc = getProductThumb(pr);
             return (
               '<div class="item-card">' +
               '<div class="item-top" style="gap:10px;">' +
-              (pr.photo
-                ? '<img src="' + pr.photo + '" class="thumb" alt="Foto" onclick="openPhotoModal(this.src)" />'
+              (thumbSrc
+                ? '<img src="' + thumbSrc + '" class="thumb" alt="Foto" onclick="openPhotoModal(this.src)" />'
                 : "") +
               '<div style="flex:1;">' +
               '<div class="item-title">' +
@@ -2926,14 +3025,10 @@
             showToast("Nieprawidłowy plik kopii!");
             return;
           }
-          state = {
-            pallets: parsed.pallets,
-            products: parsed.products,
-            soldLogs: Array.isArray(parsed.soldLogs) ? parsed.soldLogs : [],
-            returns: Array.isArray(parsed.returns) ? parsed.returns : [],
-            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+          state = normalizeState({
+            ...parsed,
             updatedAt: Date.now()
-          };
+          });
           saveState();
           renderAll();
           showToast("Wczytano kopię zapasową");
@@ -2960,7 +3055,6 @@
       const eanInfoContent = document.getElementById("eanInfoContent");
       const eanReader = window.ZXing ? new ZXing.BrowserMultiFormatReader() : null;
 
-      /* 1. SKANUJ FOTO PRODUKTU */
       document.getElementById("btnScanVisualPhoto")?.addEventListener("click", () => {
         document.getElementById("visualSearchPhotoInput")?.click();
       });
@@ -2996,7 +3090,6 @@
         e.target.value = "";
       });
 
-      /* 2. SKANER EAN I INFO EAN */
       async function fetchProductByEan(ean) {
         try {
           const r1 = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
@@ -3202,9 +3295,16 @@
       window.updateProductMarginPreview();
     }
 
-    function initApp() {
+    async function initApp() {
       checkStorage();
       state = loadState();
+      const idbData = await readIdbState();
+      if (idbData) {
+        const normIdb = normalizeState(idbData);
+        if (parseNum(normIdb.updatedAt) >= parseNum(state.updatedAt)) {
+          state = normIdb;
+        }
+      }
       setBadgeStatus("Lokalnie", "var(--muted)");
 
       const palDateEl = document.getElementById("palDate");
