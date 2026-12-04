@@ -39,78 +39,6 @@
       min-height: 100vh;
     }
 
-    /* EKRAN LOGOWANIA */
-    #loginGate {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at top, #172554 0%, #0b1120 65%);
-      z-index: 200;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    #loginGate.hidden {
-      display: none;
-    }
-
-    .login-card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    }
-
-    .login-badge {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-
-    .login-card h1 {
-      margin: 0 0 6px 0;
-      font-size: 1.35rem;
-    }
-
-    .login-card p {
-      margin: 0 0 16px 0;
-      font-size: 0.85rem;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-
-    .login-err {
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-      font-size: 0.84rem;
-      display: none;
-    }
-
-    /* GŁÓWNY UKŁAD APLIKACJI */
-    #appShell {
-      display: none;
-    }
-
-    #appShell.unlocked {
-      display: block;
-    }
-
     header {
       background: rgba(11, 17, 32, 0.95);
       backdrop-filter: blur(8px);
@@ -679,37 +607,7 @@
 </head>
 
 <body>
-  <!-- EKRAN LOGOWANIA -->
-  <div id="loginGate">
-    <div class="login-card">
-      <div class="login-badge">Restart System • Dostęp prywatny</div>
-      <h1 id="loginHeading">Logowanie do panelu</h1>
-      <p id="loginDesc">Wpisz login i hasło / PIN, aby otworzyć swój panel magazynu, palet i finansów.</p>
-
-      <div style="margin-bottom:10px;">
-        <label for="loginUserInput">Login</label>
-        <input id="loginUserInput" type="text" autocomplete="username" placeholder="np. admin" />
-      </div>
-      <div style="margin-bottom:10px;">
-        <label for="loginPassInput">Hasło lub PIN</label>
-        <input id="loginPassInput" type="password" autocomplete="current-password" placeholder="Wpisz hasło lub PIN" />
-      </div>
-      <div id="loginConfirmWrap" style="margin-bottom:10px; display:none;">
-        <label for="loginPassConfirm">Powtórz hasło lub PIN</label>
-        <input id="loginPassConfirm" type="password" autocomplete="new-password" placeholder="Powtórz hasło lub PIN" />
-      </div>
-
-      <label class="chk" style="margin-bottom:6px; width:100%;">
-        <input id="loginRemember" type="checkbox" checked />
-        Zapamiętaj zalogowanie na tym urządzeniu
-      </label>
-
-      <button class="btn btn-primary" id="loginSubmitBtn" type="button">Wejdź do systemu</button>
-      <div class="login-err" id="loginErrBox"></div>
-    </div>
-  </div>
-
-  <!-- APLIKACJA -->
+  <!-- APLIKACJA (BEZ EKRANU LOGOWANIA) -->
   <div id="appShell">
     <header>
       <div>
@@ -719,7 +617,6 @@
       <div class="header-right">
         <span class="badge" id="statusBadge">Łączenie...</span>
         <button class="btn btn-ghost btn-sm" id="syncNowBtn" type="button">Synchronizuj</button>
-        <button class="btn btn-ghost btn-sm" id="lockBtn" type="button">Zablokuj</button>
       </div>
     </header>
 
@@ -916,7 +813,7 @@
             <div class="card">
               <h2>Sprzedaż — aktywne produkty w sprzedaży</h2>
               <div class="meta" style="margin-bottom:10px;">
-                Sprzedaż 1 sztuki zmniejsza stan na magazynie, aktualizuje odrobienie palety i finanse. Gdy stan spadnie
+                Sprzedaż sztuk zmniejsza stan na magazynie, aktualizuje odrobienie palety i finanse. Gdy stan spadnie
                 do 0 szt., produkt znika z aktywnej sprzedaży.
               </div>
               <div id="activeSalesList"></div>
@@ -1026,4 +923,2211 @@
           </section>
 
           <!-- 6. FINANSE -->
-          <section id="tab-finanse"
+          <section id="tab-finanse" class="section">
+            <div class="card">
+              <h2>Podsumowanie sprzedaży i kosztów w okresie</h2>
+              <div class="period-bar">
+                <button class="period-btn active" data-period="day" type="button">Dzień</button>
+                <button class="period-btn" data-period="week" type="button">Tydzień</button>
+                <button class="period-btn" data-period="month" type="button">Miesiąc</button>
+                <button class="period-btn" data-period="all" type="button">Całość</button>
+              </div>
+
+              <div class="grid-2" style="margin-bottom:10px; align-items:end;">
+                <div id="periodDateWrap">
+                  <label for="periodDateInput">Wybierz datę</label>
+                  <input id="periodDateInput" type="date" />
+                </div>
+                <div id="periodMonthWrap" style="display:none;">
+                  <label for="periodMonthInput">Wybierz miesiąc</label>
+                  <input id="periodMonthInput" type="month" />
+                </div>
+                <div class="meta" id="periodRangeInfo"
+                  style="margin-top:0; padding:8px 10px; background:var(--surface); border:1px solid var(--border); border-radius:10px;">
+                </div>
+              </div>
+
+              <div class="kpi-grid" id="periodKpis"></div>
+              <div id="channelBreakdown"></div>
+            </div>
+
+            <div class="card">
+              <h2>Podsumowanie ogólne (sprzedaż, zwroty, palety, koszty i magazyn)</h2>
+              <div class="kpi-grid" id="totalKpis"></div>
+              <div id="expenseCategoryBreakdown" style="margin-top:8px;"></div>
+            </div>
+
+            <div class="card">
+              <h2>Kopia zapasowa (JSON) i czyszczenie danych</h2>
+              <div class="row-actions">
+                <button class="btn btn-ghost btn-sm" id="exportBtn" type="button">Pobierz kopię JSON</button>
+                <label class="btn btn-ghost btn-sm" style="margin-top:0;">
+                  Wczytaj kopię JSON
+                  <input id="importFile" type="file" accept="application/json" style="display:none;" />
+                </label>
+                <button class="btn btn-red btn-sm" id="clearAllBtn" type="button">Wyczyść dane biznesowe</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <nav class="bottom-tabs">
+      <button class="tab-btn active" data-tab="tab-palety" type="button">Palety</button>
+      <button class="tab-btn" data-tab="tab-produkty" type="button">Magazyn</button>
+      <button class="tab-btn" data-tab="tab-sprzedaz" type="button">Sprzedaż</button>
+      <button class="tab-btn" data-tab="tab-zwroty" type="button">Zwroty</button>
+      <button class="tab-btn" data-tab="tab-koszty" type="button">Koszty</button>
+      <button class="tab-btn" data-tab="tab-finanse" type="button">Finanse</button>
+    </nav>
+  </div>
+
+  <!-- MODAL EDYCJI KARTY PRODUKTU -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal-box">
+      <div class="item-top" style="margin-bottom:10px;">
+        <h2 style="margin:0;">Karta produktu — edycja</h2>
+        <button class="btn btn-ghost btn-sm" id="closeModalBtn" type="button">Zamknij</button>
+      </div>
+      <input type="hidden" id="editProdId" />
+      <div class="grid-2">
+        <div>
+          <label for="editName">Nazwa produktu</label>
+          <input id="editName" type="text" />
+        </div>
+        <div>
+          <label for="editCode">Kod SKU / oznaczenie</label>
+          <input id="editCode" type="text" />
+        </div>
+        <div>
+          <label for="editBrand">Marka</label>
+          <input id="editBrand" type="text" />
+        </div>
+        <div>
+          <label for="editModel">Model</label>
+          <input id="editModel" type="text" />
+        </div>
+        <div>
+          <label for="editStock">Stan na magazynie (szt.)</label>
+          <input id="editStock" type="text" inputmode="numeric" />
+        </div>
+        <div>
+          <label for="editCost">Koszt 1 sztuki (PLN)</label>
+          <input id="editCost" type="text" inputmode="decimal" />
+        </div>
+        <div>
+          <label for="editMarket">Cena rynkowa (PLN)</label>
+          <input id="editMarket" type="text" inputmode="decimal" />
+        </div>
+        <div>
+          <label for="editPrice">Twoja cena sprzedaży (PLN)</label>
+          <input id="editPrice" type="text" inputmode="decimal" />
+        </div>
+        <div>
+          <label for="editPallet">Paleta</label>
+          <select id="editPallet"></select>
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <label for="editDesc">Co to / stan / uwagi</label>
+        <textarea id="editDesc"></textarea>
+      </div>
+      <div style="margin-top:10px;">
+        <label for="editPhoto">Zmień lub dodaj zdjęcie produktu</label>
+        <input id="editPhoto" type="file" accept="image/*" multiple style="display:none;" />
+        <input id="editPhotoCam" type="file" accept="image/*" capture="environment" style="display:none;" />
+        <div id="editSlotGrid" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"></div>
+        <div id="editSlotChoice" style="display:none; gap:8px; margin-top:8px;">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnEditSlotCam">📷 Aparat</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnEditSlotGallery">🖼️ Galeria</button>
+        </div>
+        <img id="editPhotoPreview" class="photo-preview" alt="Podgląd zdjęcia w karcie" />
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-primary" id="saveEditBtn" type="button">Zapisz zmiany w karcie</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL POWIĘKSZONEGO ZDJĘCIA -->
+  <div class="modal-backdrop" id="photoModal" onclick="this.classList.remove('open')">
+    <div class="modal-box" style="max-width:460px; text-align:center;" onclick="event.stopPropagation()">
+      <img id="photoModalImg" src="" alt="Zdjęcie produktu"
+        style="max-width:100%; max-height:70vh; border-radius:12px;" />
+      <div class="row-actions" style="justify-content:center;">
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('photoModal').classList.remove('open')"
+          type="button">Zamknij</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/@zxing/library@latest"></script>
+  <script>
+    const SUPABASE_URL = "https://csffsjceqyqsxtgmswoc.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzZmZzamNlcXlxc3h0Z21zd29jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzcxMTUsImV4cCI6MjExMTgxMzExNX0.v8Ozz816xIYQb99QqX1MvZ7A0LH2qUWIcoAl8ZJ8xXc";
+    const SUPABASE_TABLE = "restart_system_store";
+    const CLOUD_ROW_ID = "main_state";
+
+    const STORAGE_KEY = "restart_system_v2_data";
+    const CHANNELS = ["Shopify", "Allegro", "OLX", "Vinted", "Facebook", "Targ", "Selmo"];
+
+    const todayStr = () => {
+      const now = new Date();
+      return (
+        now.getFullYear() +
+        "-" +
+        String(now.getMonth() + 1).padStart(2, "0") +
+        "-" +
+        String(now.getDate()).padStart(2, "0")
+      );
+    };
+
+    let currentPeriod = "day";
+    let currentPeriodDate = todayStr();
+    let currentPeriodMonth = todayStr().slice(0, 7);
+    let currentPhotoData = "";
+    let currentPhotoList = [];
+    let editPhotoData = "";
+    let editPhotoList = [];
+    let activeProdSlot = 0;
+    let activeEditSlot = 0;
+    let storageAvailable = false;
+    let cloudSyncTimer = null;
+    let isSyncingCloud = false;
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      if (!box) return;
+      box.textContent = msg;
+      box.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.style.display = "none";
+      }, 2500);
+    }
+
+    function setBadgeStatus(text, color) {
+      const badge = document.getElementById("statusBadge");
+      if (!badge) return;
+      badge.textContent = text;
+      badge.style.color = color || "var(--text)";
+    }
+
+    const parseNum = (val) => {
+      if (typeof val === "number") return isFinite(val) ? val : 0;
+      if (val === null || val === undefined) return 0;
+      const clean = String(val)
+        .replace(/[\u00a0\s\u202f]/g, "")
+        .replace(/,/g, ".")
+        .replace(/[^\d.-]/g, "");
+      const num = parseFloat(clean);
+      return isFinite(num) ? num : 0;
+    };
+
+    const fmtPLN = (val) => {
+      return (
+        parseNum(val).toLocaleString("pl-PL", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }) + " zł"
+      );
+    };
+
+    const uid = () => "id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+
+    const emptyData = () => ({
+      pallets: [],
+      products: [],
+      soldLogs: [],
+      returns: [],
+      expenses: [],
+      updatedAt: 0
+    });
+
+    let state = emptyData();
+
+    /* SUPABASE REST API */
+    function supaHeaders() {
+      return {
+        apikey: SUPABASE_KEY,
+        Authorization: "Bearer " + SUPABASE_KEY,
+        "Content-Type": "application/json",
+        Prefer: "return=representation,resolution=merge-duplicates"
+      };
+    }
+
+    function hasAnyBusinessData(d) {
+      return (
+        (d.pallets && d.pallets.length > 0) ||
+        (d.products && d.products.length > 0) ||
+        (d.soldLogs && d.soldLogs.length > 0) ||
+        (d.returns && d.returns.length > 0) ||
+        (d.expenses && d.expenses.length > 0)
+      );
+    }
+
+    async function pullFromCloud(showFeedback = false) {
+      if (isSyncingCloud) return;
+      isSyncingCloud = true;
+      setBadgeStatus("Pobieranie...", "var(--accent)");
+      try {
+        const url =
+          SUPABASE_URL +
+          "/rest/v1/" +
+          SUPABASE_TABLE +
+          "?id=eq." +
+          encodeURIComponent(CLOUD_ROW_ID) +
+          "&select=payload,updated_at";
+
+        const res = await fetch(url, {
+          method: "GET",
+          headers: supaHeaders()
+        });
+
+        if (!res.ok) {
+          throw new Error("HTTP " + res.status);
+        }
+
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
+          const remote = rows[0].payload;
+          const remoteTime = parseNum(remote.updatedAt) || new Date(rows[0].updated_at || 0).getTime();
+          const localTime = parseNum(state.updatedAt) || 0;
+
+          if (!localTime || remoteTime >= localTime || showFeedback) {
+            state = {
+              pallets: Array.isArray(remote.pallets) ? remote.pallets : [],
+              products: Array.isArray(remote.products) ? remote.products : [],
+              soldLogs: Array.isArray(remote.soldLogs) ? remote.soldLogs : [],
+              returns: Array.isArray(remote.returns) ? remote.returns : [],
+              expenses: Array.isArray(remote.expenses) ? remote.expenses : [],
+              updatedAt: remoteTime || Date.now()
+            };
+            writeLocalOnly(state);
+            renderAll();
+          }
+        } else if (hasAnyBusinessData(state)) {
+          await pushToCloud(false);
+        }
+
+        setBadgeStatus("Chmura OK", "var(--green)");
+        if (showFeedback) showToast("Zsynchronizowano z chmurą Supabase");
+      } catch (err) {
+        console.warn("Błąd pobierania z Supabase:", err);
+        setBadgeStatus("Lokalnie / Offline", "var(--amber)");
+        if (showFeedback) showToast("Brak połączenia z bazą — sprawdź tabelę w Supabase");
+      } finally {
+        isSyncingCloud = false;
+      }
+    }
+
+    async function pushToCloud(showFeedback = false) {
+      isSyncingCloud = true;
+      setBadgeStatus("Zapis w chmurze...", "var(--accent)");
+      try {
+        state.updatedAt = Date.now();
+        writeLocalOnly(state);
+
+        const url = SUPABASE_URL + "/rest/v1/" + SUPABASE_TABLE + "?on_conflict=id";
+        const res = await fetch(url, {
+          method: "POST",
+          headers: supaHeaders(),
+          body: JSON.stringify([
+            {
+              id: CLOUD_ROW_ID,
+              payload: state,
+              updated_at: new Date(state.updatedAt).toISOString()
+            }
+          ])
+        });
+
+        if (!res.ok) {
+          throw new Error("HTTP " + res.status);
+        }
+
+        setBadgeStatus("Chmura OK", "var(--green)");
+        if (showFeedback) showToast("Zapisano w chmurze Supabase");
+      } catch (err) {
+        console.warn("Błąd zapisu do Supabase:", err);
+        setBadgeStatus("Tylko lokalnie", "var(--amber)");
+        if (showFeedback) showToast("Zapisano lokalnie (błąd chmury)");
+      } finally {
+        isSyncingCloud = false;
+      }
+    }
+
+    function scheduleCloudPush() {
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => {
+        pushToCloud(false);
+      }, 250);
+    }
+
+    document.getElementById("syncNowBtn").addEventListener("click", () => {
+      pullFromCloud(true);
+    });
+
+    /* PAMIĘĆ LOKALNA + CHMURA */
+    function checkStorage() {
+      try {
+        const k = "__rs_test__";
+        window.localStorage.setItem(k, "1");
+        window.localStorage.removeItem(k);
+        storageAvailable = true;
+      } catch (e) {
+        storageAvailable = false;
+      }
+    }
+
+    function writeLocalOnly(dataObj) {
+      if (!storageAvailable) return;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(dataObj));
+      } catch (e) {
+        try {
+          const light = {
+            ...dataObj,
+            products: (dataObj.products || []).map((p) => ({ ...p, photo: "", images: [] }))
+          };
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(light));
+        } catch (err2) {}
+      }
+    }
+
+    function loadState() {
+      if (!storageAvailable) return emptyData();
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return emptyData();
+        const d = JSON.parse(raw);
+        return {
+          pallets: Array.isArray(d.pallets) ? d.pallets : [],
+          products: Array.isArray(d.products) ? d.products : [],
+          soldLogs: Array.isArray(d.soldLogs) ? d.soldLogs : [],
+          returns: Array.isArray(d.returns) ? d.returns : [],
+          expenses: Array.isArray(d.expenses) ? d.expenses : [],
+          updatedAt: parseNum(d.updatedAt) || 0
+        };
+      } catch (e) {
+        return emptyData();
+      }
+    }
+
+    function saveState() {
+      state.updatedAt = Date.now();
+      writeLocalOnly(state);
+      scheduleCloudPush();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* NAWIGACJA */
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn, .side-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabId);
+      });
+      document.querySelectorAll(".section").forEach((s) => {
+        s.classList.toggle("active", s.id === tabId);
+      });
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".tab-btn, .side-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    /* OBLICZENIA PALET I KOSZTÓW */
+    function getPalletExpensesTotal(palletId) {
+      if (!palletId || !Array.isArray(state.expenses)) return 0;
+      return state.expenses
+        .filter((e) => e.type === "pallet" && e.palletId === palletId)
+        .reduce((sum, e) => sum + parseNum(e.amount), 0);
+    }
+
+    function getPalletUnitCost(pallet, includeExpenses) {
+      if (!pallet) return 0;
+      const qty = Math.round(parseNum(pallet.qty));
+      if (qty <= 0) return 0;
+      const base = parseNum(pallet.cost);
+      const extra = includeExpenses ? getPalletExpensesTotal(pallet.id) : 0;
+      return (base + extra) / qty;
+    }
+
+    window.updatePalletUnitPreview = function () {
+      const costEl = document.getElementById("palCost");
+      const qtyEl = document.getElementById("palQty");
+      if (!costEl || !qtyEl) return 0;
+
+      const cost = parseNum(costEl.value);
+      const qty = Math.round(parseNum(qtyEl.value));
+      const unit = qty > 0 ? cost / qty : 0;
+      const formatted = fmtPLN(unit);
+
+      const prevEl = document.getElementById("palUnitPreview");
+      const outEl = document.getElementById("palUnitOut");
+      if (prevEl) prevEl.textContent = formatted;
+      if (outEl) outEl.value = formatted;
+
+      return unit;
+    };
+
+    document.getElementById("addPalletBtn").addEventListener("click", () => {
+      const nameRaw = document.getElementById("palName").value.trim();
+      const supplier = document.getElementById("palSupplier").value.trim();
+      const date = document.getElementById("palDate").value || todayStr();
+      const cost = parseNum(document.getElementById("palCost").value);
+      const qty = Math.round(parseNum(document.getElementById("palQty").value));
+      const notes = document.getElementById("palNotes").value.trim();
+
+      if (cost <= 0 || qty <= 0) {
+        showToast("Wpisz koszt palety i liczbę sztuk!");
+        document.getElementById("palCost").focus();
+        return;
+      }
+
+      const newId = uid();
+      const name = nameRaw || "Paleta #" + (state.pallets.length + 1);
+      const unitCost = cost / qty;
+
+      state.pallets.unshift({
+        id: newId,
+        name,
+        supplier,
+        date,
+        cost,
+        qty,
+        unitCost,
+        notes
+      });
+      saveState();
+
+      document.getElementById("palName").value = "";
+      document.getElementById("palSupplier").value = "";
+      document.getElementById("palCost").value = "";
+      document.getElementById("palQty").value = "";
+      document.getElementById("palNotes").value = "";
+      window.updatePalletUnitPreview();
+
+      renderAll();
+      document.getElementById("prodPallet").value = newId;
+      window.syncProductCostFromSelectedPallet();
+      showToast("Zapisano: " + name + " (" + fmtPLN(unitCost) + "/szt.)");
+    });
+
+    /* PRODUKTY I MAGAZYN */
+    window.syncProductCostFromSelectedPallet = function () {
+      const palId = document.getElementById("prodPallet").value;
+      const pal = state.pallets.find((p) => p.id === palId);
+      if (pal && parseNum(pal.qty) > 0) {
+        const unit = getPalletUnitCost(pal, false);
+        document.getElementById("prodCost").value = unit.toFixed(2);
+      }
+      window.updateProductMarginPreview();
+    };
+
+    window.updateProductMarginPreview = function () {
+      const stock = Math.max(1, Math.round(parseNum(document.getElementById("prodStock").value) || 1));
+      const cost = parseNum(document.getElementById("prodCost").value);
+      const price = parseNum(document.getElementById("prodPrice").value);
+      const unitMargin = price - cost;
+      const batchCost = stock * cost;
+      const batchRev = stock * price;
+      const batchProfit = stock * unitMargin;
+      const marginPct = price > 0 ? (unitMargin / price) * 100 : 0;
+
+      document.getElementById("prodBatchCostPreview").textContent = fmtPLN(batchCost);
+      document.getElementById("prodBatchRevPreview").textContent = fmtPLN(batchRev);
+
+      const mEl = document.getElementById("prodMarginPreview");
+      mEl.textContent = (unitMargin >= 0 ? "+" : "") + fmtPLN(unitMargin) + " (" + marginPct.toFixed(0) + "%)";
+      mEl.style.color = unitMargin >= 0 ? "var(--green)" : "var(--red)";
+
+      const pEl = document.getElementById("prodBatchProfitPreview");
+      pEl.textContent = (batchProfit >= 0 ? "+" : "") + fmtPLN(batchProfit);
+      pEl.style.color = batchProfit >= 0 ? "var(--green)" : "var(--red)";
+    };
+
+    function compressPhotoFile(file, onDone) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 600;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          onDone(canvas.toDataURL("image/jpeg", 0.72));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderProdSlots() {
+      const grid = document.getElementById("prodSlotGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      for (let i = 0; i < 5; i++) {
+        const src = currentPhotoList[i] || "";
+        const box = document.createElement("div");
+        box.style.cssText =
+          "width:64px;height:64px;border:1px dashed #666;border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;overflow:hidden;background:#1b2230;";
+        if (src) {
+          box.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover;" /><span data-del="${i}" style="position:absolute;top:2px;right:4px;background:#000a;color:#fff;padding:0 5px;border-radius:4px;font-size:12px;">×</span>`;
+        } else {
+          box.innerHTML = `<span style="font-size:22px;color:#aaa;">+</span>`;
+        }
+        box.addEventListener("click", (ev) => {
+          const delIdx = ev.target.getAttribute("data-del");
+          if (delIdx !== null) {
+            ev.stopPropagation();
+            currentPhotoList.splice(Number(delIdx), 1);
+            currentPhotoData = currentPhotoList[0] || "";
+            renderProdSlots();
+            return;
+          }
+          activeProdSlot = i;
+          const choice = document.getElementById("prodSlotChoice");
+          if (choice) choice.style.display = "flex";
+        });
+        grid.appendChild(box);
+      }
+    }
+
+    document.getElementById("btnSlotCam").addEventListener("click", () => {
+      document.getElementById("prodSlotChoice").style.display = "none";
+      document.getElementById("prodPhotoCam").click();
+    });
+
+    document.getElementById("btnSlotGallery").addEventListener("click", () => {
+      document.getElementById("prodSlotChoice").style.display = "none";
+      document.getElementById("prodPhoto").click();
+    });
+
+    document.getElementById("prodPhotoCam").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressPhotoFile(file, (dataUrl) => {
+        currentPhotoList[activeProdSlot] = dataUrl;
+        currentPhotoData = currentPhotoList[0] || "";
+        renderProdSlots();
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("prodPhoto").addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      files.forEach((file, offset) => {
+        const targetIdx = Math.min(4, activeProdSlot + offset);
+        compressPhotoFile(file, (dataUrl) => {
+          currentPhotoList[targetIdx] = dataUrl;
+          currentPhotoData = currentPhotoList[0] || "";
+          renderProdSlots();
+        });
+      });
+      e.target.value = "";
+    });
+
+    function renderEditSlots() {
+      const grid = document.getElementById("editSlotGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      for (let i = 0; i < 5; i++) {
+        const src = editPhotoList[i] || "";
+        const box = document.createElement("div");
+        box.style.cssText =
+          "width:64px;height:64px;border:1px dashed #666;border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;overflow:hidden;background:#1b2230;";
+        if (src) {
+          box.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover;" /><span data-del="${i}" style="position:absolute;top:2px;right:4px;background:#000a;color:#fff;padding:0 5px;border-radius:4px;font-size:12px;">×</span>`;
+        } else {
+          box.innerHTML = `<span style="font-size:22px;color:#aaa;">+</span>`;
+        }
+        box.addEventListener("click", (ev) => {
+          const delIdx = ev.target.getAttribute("data-del");
+          if (delIdx !== null) {
+            ev.stopPropagation();
+            editPhotoList.splice(Number(delIdx), 1);
+            editPhotoData = editPhotoList[0] || "";
+            renderEditSlots();
+            return;
+          }
+          activeEditSlot = i;
+          const choice = document.getElementById("editSlotChoice");
+          if (choice) choice.style.display = "flex";
+        });
+        grid.appendChild(box);
+      }
+    }
+
+    document.getElementById("btnEditSlotCam").addEventListener("click", () => {
+      document.getElementById("editSlotChoice").style.display = "none";
+      document.getElementById("editPhotoCam").click();
+    });
+
+    document.getElementById("btnEditSlotGallery").addEventListener("click", () => {
+      document.getElementById("editSlotChoice").style.display = "none";
+      document.getElementById("editPhoto").click();
+    });
+
+    document.getElementById("editPhotoCam").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressPhotoFile(file, (dataUrl) => {
+        editPhotoList[activeEditSlot] = dataUrl;
+        editPhotoData = editPhotoList[0] || "";
+        renderEditSlots();
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("editPhoto").addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      files.forEach((file, offset) => {
+        const targetIdx = Math.min(4, activeEditSlot + offset);
+        compressPhotoFile(file, (dataUrl) => {
+          editPhotoList[targetIdx] = dataUrl;
+          editPhotoData = editPhotoList[0] || "";
+          renderEditSlots();
+        });
+      });
+      e.target.value = "";
+    });
+
+    window.openPhotoModal = function (src) {
+      if (!src) return;
+      document.getElementById("photoModalImg").src = src;
+      document.getElementById("photoModal").classList.add("open");
+    };
+
+    document.getElementById("addProductBtn").addEventListener("click", () => {
+      const name = document.getElementById("prodName").value.trim();
+      if (!name) {
+        showToast("Wpisz nazwę produktu!");
+        document.getElementById("prodName").focus();
+        return;
+      }
+
+      const palletId = document.getElementById("prodPallet").value || "";
+      const code = document.getElementById("prodCode").value.trim();
+      const brand = document.getElementById("prodBrand").value.trim();
+      const model = document.getElementById("prodModel").value.trim();
+      const stock = Math.max(1, Math.round(parseNum(document.getElementById("prodStock").value) || 1));
+      const cost = parseNum(document.getElementById("prodCost").value);
+      const marketPrice = parseNum(document.getElementById("prodMarket").value);
+      const price = parseNum(document.getElementById("prodPrice").value);
+      const desc = document.getElementById("prodDesc").value.trim();
+
+      state.products.unshift({
+        id: uid(),
+        palletId,
+        code,
+        name,
+        brand,
+        model,
+        stock,
+        cost,
+        marketPrice,
+        price,
+        desc,
+        photo: currentPhotoData,
+        images: currentPhotoList.length ? currentPhotoList.slice() : (currentPhotoData ? [currentPhotoData] : []),
+        channels: [],
+        listed: false
+      });
+
+      saveState();
+
+      document.getElementById("prodCode").value = "";
+      document.getElementById("prodName").value = "";
+      document.getElementById("prodBrand").value = "";
+      document.getElementById("prodModel").value = "";
+      document.getElementById("prodStock").value = "1";
+      document.getElementById("prodMarket").value = "";
+      document.getElementById("prodPrice").value = "";
+      document.getElementById("prodDesc").value = "";
+      document.getElementById("prodPhoto").value = "";
+      currentPhotoData = "";
+      currentPhotoList = [];
+      renderProdSlots();
+      window.updateProductMarginPreview();
+
+      renderAll();
+      showToast("Dodano do magazynu: " + name + " (" + stock + " szt.)");
+    });
+
+    window.openEditModal = function (prodId) {
+      const pr = state.products.find((p) => p.id === prodId);
+      if (!pr) return;
+
+      renderSelects();
+      document.getElementById("editProdId").value = pr.id;
+      document.getElementById("editName").value = pr.name || "";
+      document.getElementById("editCode").value = pr.code || "";
+      document.getElementById("editBrand").value = pr.brand || "";
+      document.getElementById("editModel").value = pr.model || "";
+      document.getElementById("editStock").value = pr.stock ?? 1;
+      document.getElementById("editCost").value = pr.cost ?? 0;
+      document.getElementById("editMarket").value = pr.marketPrice ?? 0;
+      document.getElementById("editPrice").value = pr.price ?? 0;
+      document.getElementById("editPallet").value = pr.palletId || "";
+      document.getElementById("editDesc").value = pr.desc || "";
+      document.getElementById("editPhoto").value = "";
+
+      editPhotoList = Array.isArray(pr.images) && pr.images.length
+        ? [...pr.images]
+        : (pr.photo ? [pr.photo] : []);
+      editPhotoData = editPhotoList[0] || "";
+      const choice = document.getElementById("editSlotChoice");
+      if (choice) choice.style.display = "none";
+      renderEditSlots();
+      document.getElementById("editModal").classList.add("open");
+    };
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("editModal").classList.remove("open");
+    });
+
+    document.getElementById("saveEditBtn").addEventListener("click", () => {
+      const id = document.getElementById("editProdId").value;
+      const pr = state.products.find((p) => p.id === id);
+      if (!pr) return;
+
+      const newName = document.getElementById("editName").value.trim();
+      if (!newName) {
+        showToast("Nazwa produktu nie może być pusta!");
+        return;
+      }
+
+      pr.name = newName;
+      pr.code = document.getElementById("editCode").value.trim();
+      pr.brand = document.getElementById("editBrand").value.trim();
+      pr.model = document.getElementById("editModel").value.trim();
+      pr.stock = Math.max(0, Math.round(parseNum(document.getElementById("editStock").value)));
+      pr.cost = parseNum(document.getElementById("editCost").value);
+      pr.marketPrice = parseNum(document.getElementById("editMarket").value);
+      pr.price = parseNum(document.getElementById("editPrice").value);
+      pr.palletId = document.getElementById("editPallet").value || "";
+      pr.desc = document.getElementById("editDesc").value.trim();
+      pr.images = [...editPhotoList];
+      pr.photo = editPhotoList[0] || "";
+      if (pr.stock > 0 && Array.isArray(pr.channels) && pr.channels.length > 0) {
+        pr.listed = true;
+      }
+
+      saveState();
+      document.getElementById("editModal").classList.remove("open");
+      renderAll();
+      showToast("Zapisano zmiany w karcie produktu");
+    });
+
+    window.toggleChannel = function (prodId, ch) {
+      const prod = state.products.find((p) => p.id === prodId);
+      if (!prod) return;
+      if (!Array.isArray(prod.channels)) prod.channels = [];
+      if (prod.channels.includes(ch)) {
+        prod.channels = prod.channels.filter((x) => x !== ch);
+      } else {
+        prod.channels.push(ch);
+        prod.listed = true;
+      }
+      saveState();
+      renderAll();
+    };
+
+    window.sendToSales = function (prodId) {
+      const prod = state.products.find((p) => p.id === prodId);
+      if (!prod) return;
+      prod.listed = true;
+      if (!Array.isArray(prod.channels) || prod.channels.length === 0) {
+        prod.channels = ["Targ"];
+      }
+      saveState();
+      renderAll();
+      showToast("Przeniesiono do zakładki Sprzedaż");
+    };
+
+    function normalizeSoldDate(rawVal) {
+      if (rawVal === null || rawVal === undefined) return todayStr();
+      const trimmed = String(rawVal).trim();
+      if (!trimmed) return todayStr();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+      const plMatch = trimmed.match(/^(\d{2})[./-](\d{2})[./-](\d{4})$/);
+      if (plMatch) {
+        return `${plMatch[3]}-${plMatch[2]}-${plMatch[1]}`;
+      }
+      return null;
+    }
+
+    window.sellOneUnit = function (prodId) {
+      const prod = state.products.find((p) => p.id === prodId);
+      if (!prod) return;
+      const avail = Math.max(0, Math.round(parseNum(prod.stock)));
+      if (avail <= 0) {
+        showToast("Brak sztuk na stanie!");
+        return;
+      }
+
+      const qtyEntered = prompt(
+        "Ile sztuk sprzedajesz? (" + prod.name + ", dostępne: " + avail + " szt.)",
+        "1"
+      );
+      if (qtyEntered === null) return;
+      const qty = Math.round(parseNum(qtyEntered));
+      if (!qty || qty < 1) {
+        showToast("Podaj poprawną liczbę sztuk (min. 1).");
+        return;
+      }
+      if (qty > avail) {
+        showToast("Za mało sztuk na stanie! Dostępne: " + avail + " szt.");
+        return;
+      }
+
+      const defaultUnit = prod.price > 0 ? prod.price : prod.marketPrice;
+      const defaultTotal = defaultUnit ? (defaultUnit * qty).toFixed(2) : "";
+      const entered = prompt(
+        "Sprzedaż " + qty + " szt. (" + prod.name + ", zostało po sprzedaży: " + (avail - qty) + " szt.).\nJaka łączna kwota za wszystkie " + qty + " szt.?",
+        defaultTotal
+      );
+      if (entered === null) return;
+      const totalSold = parseNum(entered);
+      const unitSoldPrice = qty > 0 ? totalSold / qty : totalSold;
+
+      const channelChoice = prompt(
+        "Gdzie sprzedano? Wpisz:\nShopify, Allegro, OLX, Vinted, Facebook, Targ lub Selmo",
+        prod.channels && prod.channels[0] ? prod.channels[0] : "Targ"
+      );
+      if (channelChoice === null) return;
+      const soldChannel = channelChoice.trim() || "Targ";
+
+      const datePrompt = prompt(
+        "Data sprzedaży (RRRR-MM-DD, np. 2026-12-01). Kliknij Anuluj lub zostaw dzisiejszą, aby użyć dziś:",
+        todayStr()
+      );
+      const soldDate = normalizeSoldDate(datePrompt);
+      if (!soldDate) {
+        showToast("Nieprawidłowy format daty — użyj RRRR-MM-DD (np. 2026-12-01).");
+        return;
+      }
+
+      prod.stock = avail - qty;
+      if (prod.stock <= 0) {
+        prod.stock = 0;
+        prod.listed = false;
+      }
+
+      for (let i = 0; i < qty; i++) {
+        state.soldLogs.unshift({
+          id: uid(),
+          productId: prod.id,
+          palletId: prod.palletId || "",
+          name: prod.name,
+          code: prod.code || "",
+          brand: prod.brand || "",
+          model: prod.model || "",
+          cost: parseNum(prod.cost),
+          soldPrice: unitSoldPrice,
+          soldChannel,
+          soldDate,
+          returned: false
+        });
+      }
+
+      saveState();
+      renderAll();
+
+      if (prod.stock === 0) {
+        showToast("Sprzedano ostatnie sztuki (" + soldDate + ") — zdjęto ze sprzedaży");
+      } else {
+        showToast("Sprzedano " + qty + " szt. (" + soldDate + ") — zostało: " + prod.stock + " szt.");
+      }
+    };
+
+    /* ZWROTY */
+    window.prepareReturnForSale = function (saleId) {
+      switchTab("tab-zwroty");
+      const sel = document.getElementById("retSaleSelect");
+      if (sel) {
+        sel.value = saleId;
+        window.syncReturnAmountFromSale();
+      }
+    };
+
+    window.syncReturnAmountFromSale = function () {
+      const saleId = document.getElementById("retSaleSelect").value;
+      const sale = state.soldLogs.find((s) => s.id === saleId);
+      if (sale) {
+        document.getElementById("retAmount").value = parseNum(sale.soldPrice).toFixed(2);
+      }
+    };
+
+    document.getElementById("addReturnBtn").addEventListener("click", () => {
+      const saleId = document.getElementById("retSaleSelect").value;
+      const sale = state.soldLogs.find((s) => s.id === saleId);
+      if (!sale) {
+        showToast("Wybierz sprzedaż, której dotyczy zwrot!");
+        return;
+      }
+      if (sale.returned) {
+        showToast("Ta sprzedaż została już oznaczona jako zwrócona");
+        return;
+      }
+
+      const refundAmount = parseNum(document.getElementById("retAmount").value);
+      const retDate = document.getElementById("retDate").value || todayStr();
+      const condition = document.getElementById("retCondition").value;
+      const reason = document.getElementById("retReason").value.trim();
+      const restock = document.getElementById("retRestockChk").checked;
+
+      sale.returned = true;
+      sale.refundAmount = refundAmount;
+      sale.returnDate = retDate;
+
+      let prod = state.products.find((p) => p.id === sale.productId);
+      if (!prod && restock) {
+        prod = {
+          id: sale.productId || uid(),
+          palletId: sale.palletId || "",
+          code: sale.code || "",
+          name: sale.name,
+          brand: sale.brand || "",
+          model: sale.model || "",
+          stock: 0,
+          cost: parseNum(sale.cost),
+          marketPrice: parseNum(sale.soldPrice),
+          price: parseNum(sale.soldPrice),
+          desc: "Przywrócone ze zwrotu",
+          photo: "",
+          channels: [],
+          listed: false
+        };
+        state.products.unshift(prod);
+      }
+
+      if (prod && restock) {
+        prod.stock = Math.max(0, Math.round(parseNum(prod.stock))) + 1;
+        if (Array.isArray(prod.channels) && prod.channels.length > 0) {
+          prod.listed = true;
+        }
+      }
+
+      state.returns.unshift({
+        id: uid(),
+        saleId: sale.id,
+        productId: sale.productId || "",
+        palletId: sale.palletId || "",
+        name: sale.name,
+        code: sale.code || "",
+        brand: sale.brand || "",
+        model: sale.model || "",
+        originalPrice: parseNum(sale.soldPrice),
+        refundAmount,
+        cost: parseNum(sale.cost),
+        soldChannel: sale.soldChannel || "-",
+        retDate,
+        condition,
+        reason,
+        restocked: restock
+      });
+
+      saveState();
+      document.getElementById("retReason").value = "";
+      renderAll();
+      showToast("Zwrot zarejestrowany" + (restock ? " — +1 szt. wróciła na magazyn" : ""));
+    });
+
+    window.deleteReturn = function (retId) {
+      const ret = state.returns.find((r) => r.id === retId);
+      if (ret && ret.saleId) {
+        const sale = state.soldLogs.find((s) => s.id === ret.saleId);
+        if (sale) {
+          sale.returned = false;
+          delete sale.refundAmount;
+          delete sale.returnDate;
+        }
+        if (ret.restocked && ret.productId) {
+          const prod = state.products.find((p) => p.id === ret.productId);
+          if (prod && Math.round(parseNum(prod.stock)) > 0) {
+            prod.stock = Math.round(parseNum(prod.stock)) - 1;
+            if (prod.stock === 0) prod.listed = false;
+          }
+        }
+      }
+      state.returns = state.returns.filter((r) => r.id !== retId);
+      saveState();
+      renderAll();
+      showToast("Usunięto wpis zwrotu");
+    };
+
+    /* KOSZTY (OGÓLNE vs DO PALETY) */
+    window.toggleExpensePalletField = function () {
+      const type = document.getElementById("expType").value;
+      const wrap = document.getElementById("expPalletWrap");
+      wrap.style.display = type === "pallet" ? "block" : "none";
+    };
+
+    document.getElementById("addExpenseBtn").addEventListener("click", () => {
+      const type = document.getElementById("expType").value;
+      const category = document.getElementById("expCategory").value;
+      const title = document.getElementById("expTitle").value.trim();
+      const amount = parseNum(document.getElementById("expAmount").value);
+      const date = document.getElementById("expDate").value || todayStr();
+      const palletId = type === "pallet" ? document.getElementById("expPallet").value || "" : "";
+
+      if (amount <= 0) {
+        showToast("Wpisz kwotę kosztu!");
+        return;
+      }
+      if (type === "pallet" && !palletId) {
+        showToast("Wybierz paletę, do której przypisujesz koszt!");
+        return;
+      }
+
+      const finalTitle = title || category;
+      state.expenses.unshift({
+        id: uid(),
+        type,
+        category,
+        title: finalTitle,
+        amount,
+        date,
+        palletId
+      });
+
+      saveState();
+      document.getElementById("expTitle").value = "";
+      document.getElementById("expAmount").value = "";
+      renderAll();
+      showToast(type === "pallet" ? "Dodano koszt do palety" : "Dodano koszt ogólny");
+    });
+
+    window.deleteProduct = function (prodId) {
+      state.products = state.products.filter((p) => p.id !== prodId);
+      saveState();
+      renderAll();
+      showToast("Usunięto produkt");
+    };
+
+    window.deletePallet = function (palId) {
+      state.pallets = state.pallets.filter((p) => p.id !== palId);
+      saveState();
+      renderAll();
+      showToast("Usunięto paletę");
+    };
+
+    window.deleteExpense = function (expId) {
+      state.expenses = state.expenses.filter((e) => e.id !== expId);
+      saveState();
+      renderAll();
+      showToast("Usunięto koszt");
+    };
+
+    /* FINANSE I OKRESY */
+    function formatDisplayDatePL(isoDate) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return "-";
+      const [y, m, d] = isoDate.split("-");
+      return `${d}.${m}.${y}`;
+    }
+
+    function toIsoDateLocal(dObj) {
+      return (
+        dObj.getFullYear() +
+        "-" +
+        String(dObj.getMonth() + 1).padStart(2, "0") +
+        "-" +
+        String(dObj.getDate()).padStart(2, "0")
+      );
+    }
+
+    function getWeekRangeFromIso(isoDate) {
+      const base = new Date((isoDate || todayStr()) + "T12:00:00");
+      const dayOfWeek = base.getDay();
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const monday = new Date(base);
+      monday.setDate(base.getDate() + diffToMonday);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      return {
+        start: toIsoDateLocal(monday),
+        end: toIsoDateLocal(sunday)
+      };
+    }
+
+    function getMonthRangeFromYM(ymStr) {
+      const clean = /^\d{4}-\d{2}$/.test(ymStr || "") ? ymStr : todayStr().slice(0, 7);
+      const [yStr, mStr] = clean.split("-");
+      const y = Number(yStr);
+      const mIndex = Number(mStr) - 1;
+      const first = new Date(y, mIndex, 1, 12, 0, 0);
+      const last = new Date(y, mIndex + 1, 0, 12, 0, 0);
+      const monthLabel = first.toLocaleDateString("pl-PL", { month: "long", year: "numeric" });
+      return {
+        ym: clean,
+        label: monthLabel,
+        start: toIsoDateLocal(first),
+        end: toIsoDateLocal(last)
+      };
+    }
+
+    function syncPeriodInputsUI() {
+      const dateWrap = document.getElementById("periodDateWrap");
+      const monthWrap = document.getElementById("periodMonthWrap");
+      const dateInput = document.getElementById("periodDateInput");
+      const monthInput = document.getElementById("periodMonthInput");
+      const rangeInfo = document.getElementById("periodRangeInfo");
+
+      if (dateInput && !dateInput.value) dateInput.value = currentPeriodDate;
+      if (monthInput && !monthInput.value) monthInput.value = currentPeriodMonth;
+
+      if (dateWrap) {
+        dateWrap.style.display =
+          currentPeriod === "day" || currentPeriod === "week" ? "block" : "none";
+      }
+      if (monthWrap) {
+        monthWrap.style.display = currentPeriod === "month" ? "block" : "none";
+      }
+
+      if (!rangeInfo) return;
+
+      if (currentPeriod === "day") {
+        const dObj = new Date(currentPeriodDate + "T12:00:00");
+        const weekday = dObj.toLocaleDateString("pl-PL", { weekday: "long" });
+        rangeInfo.innerHTML =
+          "<strong>Wybrany dzień:</strong> " +
+          formatDisplayDatePL(currentPeriodDate) +
+          " (" +
+          escapeHtml(weekday) +
+          ")";
+      } else if (currentPeriod === "week") {
+        const wk = getWeekRangeFromIso(currentPeriodDate);
+        rangeInfo.innerHTML =
+          "<strong>Tydzień (pon–ndz):</strong> " +
+          formatDisplayDatePL(wk.start) +
+          " – " +
+          formatDisplayDatePL(wk.end);
+      } else if (currentPeriod === "month") {
+        const mo = getMonthRangeFromYM(currentPeriodMonth);
+        rangeInfo.innerHTML =
+          "<strong>Miesiąc (" +
+          escapeHtml(mo.label) +
+          "):</strong> " +
+          formatDisplayDatePL(mo.start) +
+          " – " +
+          formatDisplayDatePL(mo.end);
+      } else {
+        rangeInfo.innerHTML = "<strong>Całość:</strong> wszystkie zapisy od początku działania systemu";
+      }
+    }
+
+    document.querySelectorAll(".period-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".period-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentPeriod = btn.dataset.period;
+        syncPeriodInputsUI();
+        renderReports();
+      });
+    });
+
+    document.getElementById("periodDateInput")?.addEventListener("change", (e) => {
+      if (e.target.value) {
+        currentPeriodDate = e.target.value;
+        syncPeriodInputsUI();
+        renderReports();
+      }
+    });
+
+    document.getElementById("periodMonthInput")?.addEventListener("change", (e) => {
+      if (e.target.value) {
+        currentPeriodMonth = e.target.value;
+        syncPeriodInputsUI();
+        renderReports();
+      }
+    });
+
+    function inPeriod(dateStr, period) {
+      if (period === "all") return true;
+      if (!dateStr) return false;
+      if (period === "day") {
+        return dateStr === currentPeriodDate;
+      }
+      if (period === "week") {
+        const wk = getWeekRangeFromIso(currentPeriodDate);
+        return dateStr >= wk.start && dateStr <= wk.end;
+      }
+      if (period === "month") {
+        const mo = getMonthRangeFromYM(currentPeriodMonth);
+        return dateStr >= mo.start && dateStr <= mo.end;
+      }
+      return true;
+    }
+
+    function renderSelects() {
+      const palSelect = document.getElementById("prodPallet");
+      const expSelect = document.getElementById("expPallet");
+      const editSelect = document.getElementById("editPallet");
+      const retSelect = document.getElementById("retSaleSelect");
+
+      const curPal = palSelect.value;
+      const curExpPal = expSelect.value;
+      const curEditPal = editSelect.value;
+      const curRet = retSelect.value;
+
+      const palOptions =
+        '<option value="">-- Bez palety --</option>' +
+        state.pallets
+          .map(
+            (p) =>
+              '<option value="' +
+              escapeHtml(p.id) +
+              '">' +
+              escapeHtml(p.name) +
+              " (" +
+              fmtPLN(getPalletUnitCost(p, false)) +
+              "/szt.)</option>"
+          )
+          .join("");
+
+      palSelect.innerHTML = palOptions;
+      editSelect.innerHTML = palOptions;
+
+      expSelect.innerHTML =
+        '<option value="">-- Wybierz paletę --</option>' +
+        state.pallets
+          .map((p) => '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + "</option>")
+          .join("");
+
+      const activeSalesForReturn = state.soldLogs.filter((s) => !s.returned);
+      retSelect.innerHTML =
+        '<option value="">-- Wybierz sprzedaż do zwrotu --</option>' +
+        activeSalesForReturn
+          .map(
+            (s) =>
+              '<option value="' +
+              escapeHtml(s.id) +
+              '">' +
+              escapeHtml(s.name) +
+              " • " +
+              fmtPLN(s.soldPrice) +
+              " • " +
+              escapeHtml(s.soldChannel || "-") +
+              " (" +
+              escapeHtml(s.soldDate || "-") +
+              ")</option>"
+          )
+          .join("");
+
+      if (curPal) palSelect.value = curPal;
+      if (curExpPal) expSelect.value = curExpPal;
+      if (curEditPal) editSelect.value = curEditPal;
+      if (curRet && activeSalesForReturn.some((x) => x.id === curRet)) {
+        retSelect.value = curRet;
+      }
+    }
+
+    function formatBrandModel(brand, model) {
+      const b = (brand || "").trim();
+      const m = (model || "").trim();
+      if (b && m) return b + " " + m;
+      return b || m || "";
+    }
+
+    function renderPallets() {
+      const box = document.getElementById("palletsList");
+      if (!state.pallets.length) {
+        box.innerHTML = '<div class="meta">Brak zapisanych palet.</div>';
+        return;
+      }
+
+      box.innerHTML = state.pallets
+        .map((p) => {
+          const qty = Math.max(0, Math.round(parseNum(p.qty)));
+          const cost = parseNum(p.cost);
+          const baseUnitCost = qty > 0 ? cost / qty : 0;
+          const palExpenses = getPalletExpensesTotal(p.id);
+          const totalInvested = cost + palExpenses;
+
+          const palProducts = state.products.filter((pr) => pr.palletId === p.id);
+          const inStockQty = palProducts.reduce((s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))), 0);
+          const stockValue = palProducts.reduce(
+            (s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))) * parseNum(pr.price),
+            0
+          );
+
+          const soldLogsForPal = state.soldLogs.filter((s) => s.palletId === p.id && !s.returned);
+          const soldQty = soldLogsForPal.length;
+          const soldRevenue = soldLogsForPal.reduce((sum, s) => sum + parseNum(s.soldPrice), 0);
+
+          const diff = soldRevenue - totalInvested;
+          const pct = totalInvested > 0 ? Math.max(0, Math.min(100, (soldRevenue / totalInvested) * 100)) : 0;
+          const isDone = diff >= 0;
+          const unpackedQty = Math.min(qty, inStockQty + soldQty);
+          const unpackPct = qty > 0 ? Math.min(100, Math.round((unpackedQty / qty) * 100)) : 0;
+
+          return (
+            '<div class="item-card">' +
+            '<div class="item-top">' +
+            "<div>" +
+            '<div class="item-title">' +
+            escapeHtml(p.name) +
+            (p.supplier ? " • Skąd: " + escapeHtml(p.supplier) : "") +
+            "</div>" +
+            '<div class="meta">Data: ' +
+            escapeHtml(p.date || "-") +
+            " | Ilość: " +
+            qty +
+            " szt. (na stanie: " +
+            inStockQty +
+            " szt., aktywna sprzedaż: " +
+            soldQty +
+            " szt.)</div>" +
+            '<div style="margin-top:8px;">' +
+            '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">' +
+            "<span>Rozpakowane: <b>" +
+            unpackedQty +
+            "</b> / " +
+            qty +
+            " szt. (" +
+            unpackPct +
+            "%)</span>" +
+            "<span>Na magazynie: <b>" +
+            inStockQty +
+            "</b> szt.</span>" +
+            "</div>" +
+            '<div style="width:100%;height:8px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;">' +
+            '<div style="width:' +
+            unpackPct +
+            '%;height:100%;background:#22c55e;"></div>' +
+            "</div>" +
+            "</div>" +
+            '<div class="meta">Koszt 1 szt.: <strong>' +
+            fmtPLN(baseUnitCost) +
+            "</strong></div>" +
+            (p.notes ? '<div class="meta">Info / jak przyszła: ' + escapeHtml(p.notes) + "</div>" : "") +
+            "</div>" +
+            '<button class="btn btn-red btn-sm" onclick="deletePallet(\'' +
+            p.id +
+            '\')" type="button">Usuń</button>' +
+            "</div>" +
+            '<div class="meta" style="margin-top:8px;">' +
+            "Włożone: <strong>" +
+            fmtPLN(totalInvested) +
+            "</strong> (paleta " +
+            fmtPLN(cost) +
+            (palExpenses > 0 ? " + koszty palety " + fmtPLN(palExpenses) : "") +
+            ")" +
+            " | Sprzedane netto: <strong>" +
+            fmtPLN(soldRevenue) +
+            "</strong>" +
+            " | Zapas w cenach sprzedaży: <strong>" +
+            fmtPLN(stockValue) +
+            "</strong>" +
+            "</div>" +
+            '<div class="progress-wrap">' +
+            '<div class="progress-bar ' +
+            (isDone ? "done" : "") +
+            '" style="width:' +
+            pct.toFixed(1) +
+            '%"></div>' +
+            "</div>" +
+            '<div class="meta">' +
+            (isDone
+              ? '<span class="pos">Odrobione! Zysk na palecie: +' + fmtPLN(diff) + "</span>"
+              : '<span class="neg">Do odrobienia: ' + fmtPLN(Math.abs(diff)) + "</span> (" + pct.toFixed(0) + "%)") +
+            "</div>" +
+            "</div>"
+          );
+        })
+        .join("");
+    }
+
+    window.renderWarehouseAndSales = function () {
+      const q = (document.getElementById("searchProd").value || "").toLowerCase().trim();
+      const whBox = document.getElementById("warehouseList");
+      const salesBox = document.getElementById("activeSalesList");
+      const soldHistBox = document.getElementById("soldHistoryList");
+
+      const inWarehouse = state.products.filter((pr) => {
+        const st = Math.max(0, Math.round(parseNum(pr.stock)));
+        if (st <= 0) return false;
+        if (!q) return true;
+        return (
+          (pr.name || "").toLowerCase().includes(q) ||
+          (pr.code || "").toLowerCase().includes(q) ||
+          (pr.brand || "").toLowerCase().includes(q) ||
+          (pr.model || "").toLowerCase().includes(q) ||
+          (pr.desc || "").toLowerCase().includes(q)
+        );
+      });
+
+      const whSummaryBox = document.getElementById("warehouseSummary");
+      if (whSummaryBox) {
+        const whItemsCount = inWarehouse.length;
+        const whQtyTotal = inWarehouse.reduce(
+          (s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))),
+          0
+        );
+        const whCostTotal = inWarehouse.reduce(
+          (s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))) * parseNum(pr.unitCost ?? pr.cost ?? 0),
+          0
+        );
+        const whSellTotal = inWarehouse.reduce(
+          (s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))) * parseNum(pr.price ?? 0),
+          0
+        );
+        const whMarginTotal = whSellTotal - whCostTotal;
+        whSummaryBox.innerHTML =
+          '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:7px;">' +
+          '<div class="mini-stat"><div class="ms-l">Pozycji na stanie</div><div class="ms-v">' + whItemsCount + "</div></div>" +
+          '<div class="mini-stat"><div class="ms-l">Sztuk na stanie</div><div class="ms-v">' + whQtyTotal + " szt.</div></div>" +
+          '<div class="mini-stat"><div class="ms-l">Wartość kosztowa</div><div class="ms-v">' + fmtPLN(whCostTotal) + "</div></div>" +
+          '<div class="mini-stat"><div class="ms-l">Wartość z marżą</div><div class="ms-v">' + fmtPLN(whSellTotal) + ' <span class="meta">(' + (whMarginTotal >= 0 ? "+" : "") + fmtPLN(whMarginTotal) + ")</span></div></div>" +
+          "</div>";
+      }
+
+      if (!inWarehouse.length) {
+        whBox.innerHTML = '<div class="meta">Brak produktów na stanie w magazynie.</div>';
+      } else {
+        whBox.innerHTML = inWarehouse
+          .map((pr) => {
+            const st = Math.max(0, Math.round(parseNum(pr.stock)));
+            const pal = state.pallets.find((p) => p.id === pr.palletId);
+            const brandModel = formatBrandModel(pr.brand, pr.model);
+            const unitMargin = parseNum(pr.price) - parseNum(pr.cost);
+            const stockProfit = st * unitMargin;
+            const chHtml = CHANNELS.map((ch) => {
+              const checked = Array.isArray(pr.channels) && pr.channels.includes(ch) ? "checked" : "";
+              return (
+                '<label class="chk">' +
+                '<input type="checkbox" ' +
+                checked +
+                " onchange=\"toggleChannel('" +
+                pr.id +
+                "', '" +
+                ch +
+                '\')" />' +
+                ch +
+                "</label>"
+              );
+            }).join("");
+
+            return (
+              '<div class="item-card">' +
+              '<div class="item-top" style="gap:10px;">' +
+              (pr.photo
+                ? '<img src="' +
+                  pr.photo +
+                  '" class="thumb" alt="Foto" onclick="openPhotoModal(this.src)" title="Kliknij aby powiększyć" />'
+                : "") +
+              '<div style="flex:1;">' +
+              '<div class="item-title">' +
+              escapeHtml(pr.name) +
+              (brandModel ? ' <span class="badge">' + escapeHtml(brandModel) + "</span>" : "") +
+              ' <span class="badge badge-stock">Stan: ' +
+              st +
+              " szt.</span>" +
+              (pr.listed ? ' <span class="badge badge-listed">W sprzedaży</span>' : "") +
+              "</div>" +
+              '<div class="meta">' +
+              (pr.code ? "SKU: <strong>" + escapeHtml(pr.code) + "</strong> | " : "") +
+              (pal ? "Paleta: " + escapeHtml(pal.name) : "") +
+              "</div>" +
+              '<div class="meta">' +
+              "Koszt 1 szt.: <strong>" +
+              fmtPLN(pr.cost) +
+              "</strong> | Rynkowa: <strong>" +
+              fmtPLN(pr.marketPrice) +
+              "</strong> | Twoja cena: <strong>" +
+              fmtPLN(pr.price) +
+              '</strong> | Zysk/szt.: <span class="' +
+              (unitMargin >= 0 ? "pos" : "neg") +
+              '">' +
+              (unitMargin >= 0 ? "+" : "") +
+              fmtPLN(unitMargin) +
+              "</span>" +
+              "</div>" +
+              '<div class="meta">' +
+              "Wartość stanu (" +
+              st +
+              " szt.): <strong>" +
+              fmtPLN(st * parseNum(pr.price)) +
+              '</strong> | Potencjalny zysk na stanie: <span class="' +
+              (stockProfit >= 0 ? "pos" : "neg") +
+              '">' +
+              (stockProfit >= 0 ? "+" : "") +
+              fmtPLN(stockProfit) +
+              "</span>" +
+              "</div>" +
+              (pr.desc ? '<div class="meta">Info: ' + escapeHtml(pr.desc) + "</div>" : "") +
+              "</div>" +
+              "</div>" +
+              '<div class="channels">' +
+              chHtml +
+              "</div>" +
+              '<div class="row-actions">' +
+              '<button class="btn btn-primary btn-sm" onclick="openEditModal(\'' +
+              pr.id +
+              '\')" type="button">Karta / Edytuj</button>' +
+              '<button class="btn btn-amber btn-sm" onclick="sendToSales(\'' +
+              pr.id +
+              '\')" type="button">Do sprzedaży</button>' +
+              '<button class="btn btn-green btn-sm" onclick="sellOneUnit(\'' +
+              pr.id +
+              '\')" type="button">Sprzedaj</button>' +
+              '<button class="btn btn-red btn-sm" onclick="deleteProduct(\'' +
+              pr.id +
+              '\')" type="button">Usuń</button>' +
+              "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+
+      const activeSales = state.products.filter((pr) => {
+        const st = Math.max(0, Math.round(parseNum(pr.stock)));
+        const hasCh = Array.isArray(pr.channels) && pr.channels.length > 0;
+        return st > 0 && (pr.listed || hasCh);
+      });
+
+      if (!activeSales.length) {
+        salesBox.innerHTML = '<div class="meta">Brak aktywnych produktów w zakładce Sprzedaż.</div>';
+      } else {
+        salesBox.innerHTML = activeSales
+          .map((pr) => {
+            const chText = pr.channels && pr.channels.length ? pr.channels.join(", ") : "Brak kanału";
+            const brandModel = formatBrandModel(pr.brand, pr.model);
+            return (
+              '<div class="item-card">' +
+              '<div class="item-top" style="gap:10px;">' +
+              (pr.photo
+                ? '<img src="' + pr.photo + '" class="thumb" alt="Foto" onclick="openPhotoModal(this.src)" />'
+                : "") +
+              '<div style="flex:1;">' +
+              '<div class="item-title">' +
+              escapeHtml(pr.name) +
+              (brandModel ? ' <span class="badge">' + escapeHtml(brandModel) + "</span>" : "") +
+              ' <span class="badge badge-listed">Dostępne: ' +
+              pr.stock +
+              " szt.</span>" +
+              "</div>" +
+              '<div class="meta">' +
+              (pr.code ? "SKU: <strong>" + escapeHtml(pr.code) + "</strong> | " : "") +
+              "Cena: <strong>" +
+              fmtPLN(pr.price) +
+              "</strong> | Koszt 1 szt.: " +
+              fmtPLN(pr.cost) +
+              " | Kanały: <strong>" +
+              escapeHtml(chText) +
+              "</strong>" +
+              "</div>" +
+              (pr.desc ? '<div class="meta">Info: ' + escapeHtml(pr.desc) + "</div>" : "") +
+              "</div>" +
+              "</div>" +
+              '<div class="row-actions">' +
+              '<button class="btn btn-green btn-sm" onclick="sellOneUnit(\'' +
+              pr.id +
+              '\')" type="button">Sprzedaj</button>' +
+              '<button class="btn btn-primary btn-sm" onclick="openEditModal(\'' +
+              pr.id +
+              '\')" type="button">Karta / Edytuj</button>' +
+              "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+
+      if (!state.soldLogs.length) {
+        soldHistBox.innerHTML = '<div class="meta">Brak zarejestrowanych sprzedaży.</div>';
+      } else {
+        soldHistBox.innerHTML = state.soldLogs
+          .map((s) => {
+            const profit = parseNum(s.soldPrice) - parseNum(s.cost);
+            const brandModel = formatBrandModel(s.brand, s.model);
+            return (
+              '<div class="item-card">' +
+              '<div class="item-top">' +
+              "<div>" +
+              '<div class="item-title">' +
+              escapeHtml(s.name) +
+              (brandModel ? ' <span class="badge">' + escapeHtml(brandModel) + "</span>" : "") +
+              (s.returned
+                ? ' <span class="badge badge-returned">Zwrócone</span>'
+                : ' <span class="badge">1 szt.</span>') +
+              "</div>" +
+              '<div class="meta">' +
+              (s.code ? "SKU: " + escapeHtml(s.code) + " | " : "") +
+              "Sprzedano za: <strong>" +
+              fmtPLN(s.soldPrice) +
+              "</strong> | Koszt: " +
+              fmtPLN(s.cost) +
+              ' | Zysk: <span class="' +
+              (profit >= 0 ? "pos" : "neg") +
+              '">' +
+              (profit >= 0 ? "+" : "") +
+              fmtPLN(profit) +
+              "</span>" +
+              "</div>" +
+              '<div class="meta">Kanał: <strong>' +
+              escapeHtml(s.soldChannel || "-") +
+              "</strong> | Data sprzedaży: " +
+              escapeHtml(s.soldDate || "-") +
+              (s.returned ? " | Data zwrotu: " + escapeHtml(s.returnDate || "-") : "") +
+              "</div>" +
+              "</div>" +
+              (!s.returned
+                ? '<button class="btn btn-amber btn-sm" onclick="prepareReturnForSale(\'' +
+                  s.id +
+                  '\')" type="button">Przyjmij zwrot</button>'
+                : "") +
+              "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+    };
+
+    function renderReturns() {
+      const box = document.getElementById("returnsList");
+      if (!state.returns.length) {
+        box.innerHTML = '<div class="meta">Brak zarejestrowanych zwrotów.</div>';
+        return;
+      }
+
+      box.innerHTML = state.returns
+        .map((r) => {
+          const brandModel = formatBrandModel(r.brand, r.model);
+          return (
+            '<div class="item-card">' +
+            '<div class="item-top">' +
+            "<div>" +
+            '<div class="item-title">' +
+            escapeHtml(r.name) +
+            (brandModel ? ' <span class="badge">' + escapeHtml(brandModel) + "</span>" : "") +
+            ' <span class="badge badge-returned">Zwrot: ' +
+            fmtPLN(r.refundAmount) +
+            "</span>" +
+            "</div>" +
+            '<div class="meta">Data zwrotu: ' +
+            escapeHtml(r.retDate || "-") +
+            " | Kanał sprzedaży: " +
+            escapeHtml(r.soldChannel || "-") +
+            " | Stan: <strong>" +
+            escapeHtml(r.condition || "-") +
+            "</strong></div>" +
+            '<div class="meta">' +
+            (r.restocked ? '<span class="pos">+1 szt. wróciła na magazyn</span>' : '<span class="warn">Bez zwrotu na stan magazynowy</span>') +
+            (r.reason ? " | Powód: " + escapeHtml(r.reason) : "") +
+            "</div>" +
+            "</div>" +
+            '<button class="btn btn-red btn-sm" onclick="deleteReturn(\'' +
+            r.id +
+            '\')" type="button">Cofnij / Usuń</button>' +
+            "</div>" +
+            "</div>"
+          );
+        })
+        .join("");
+    }
+
+    function renderExpenses() {
+      const box = document.getElementById("expensesList");
+      if (!state.expenses.length) {
+        box.innerHTML = '<div class="meta">Brak zapisanych kosztów.</div>';
+        return;
+      }
+
+      box.innerHTML = state.expenses
+        .map((e) => {
+          const isPallet = e.type === "pallet";
+          const pal = isPallet ? state.pallets.find((p) => p.id === e.palletId) : null;
+          return (
+            '<div class="item-card">' +
+            '<div class="item-top">' +
+            "<div>" +
+            '<div class="item-title">' +
+            escapeHtml(e.title) +
+            " — " +
+            fmtPLN(e.amount) +
+            " " +
+            (isPallet
+              ? '<span class="badge badge-pallet">Koszt do palety: ' + escapeHtml(pal ? pal.name : "Paleta") + "</span>"
+              : '<span class="badge badge-general">Koszt ogólny</span>') +
+            "</div>" +
+            '<div class="meta">Kategoria: <strong>' +
+            escapeHtml(e.category || "Inny koszt") +
+            "</strong> | Data: " +
+            escapeHtml(e.date || "-") +
+            "</div>" +
+            "</div>" +
+            '<button class="btn btn-red btn-sm" onclick="deleteExpense(\'' +
+            e.id +
+            '\')" type="button">Usuń</button>' +
+            "</div>" +
+            "</div>"
+          );
+        })
+        .join("");
+    }
+
+    function renderReports() {
+      syncPeriodInputsUI();
+
+      const activeSalesInPeriod = state.soldLogs.filter((s) => !s.returned && inPeriod(s.soldDate, currentPeriod));
+      const returnsInPeriod = state.returns.filter((r) => inPeriod(r.retDate, currentPeriod));
+      const expensesInPeriod = state.expenses.filter((e) => inPeriod(e.date, currentPeriod));
+
+      const rev = activeSalesInPeriod.reduce((sum, s) => sum + parseNum(s.soldPrice), 0);
+      const cogs = activeSalesInPeriod.reduce((sum, s) => sum + parseNum(s.cost), 0);
+      const refunds = returnsInPeriod.reduce((sum, r) => sum + parseNum(r.refundAmount), 0);
+      const periodExp = expensesInPeriod.reduce((sum, e) => sum + parseNum(e.amount), 0);
+      const netPeriodProfit = rev - refunds - cogs - periodExp;
+
+      document.getElementById("periodKpis").innerHTML =
+        '<div class="kpi"><div class="k-label">Sprzedane sztuki (aktywne)</div><div class="k-val">' +
+        activeSalesInPeriod.length +
+        " szt.</div></div>" +
+        '<div class="kpi"><div class="k-label">Przychód (po zwrotach: -' +
+        fmtPLN(refunds) +
+        ')</div><div class="k-val">' +
+        fmtPLN(rev - refunds) +
+        "</div></div>" +
+        '<div class="kpi"><div class="k-label">Koszt towaru + koszty okresu</div><div class="k-val">' +
+        fmtPLN(cogs + periodExp) +
+        '</div></div>' +
+        '<div class="kpi"><div class="k-label">Zysk na czysto w okresie</div><div class="k-val ' +
+        (netPeriodProfit >= 0 ? "pos" : "neg") +
+        '">' +
+        (netPeriodProfit >= 0 ? "+" : "") +
+        fmtPLN(netPeriodProfit) +
+        "</div></div>";
+
+      const chMap = {};
+      CHANNELS.forEach((c) => (chMap[c] = { count: 0, sum: 0 }));
+      activeSalesInPeriod.forEach((s) => {
+        const ch = s.soldChannel || "Targ";
+        if (!chMap[ch]) chMap[ch] = { count: 0, sum: 0 };
+        chMap[ch].count += 1;
+        chMap[ch].sum += parseNum(s.soldPrice);
+      });
+
+      document.getElementById("channelBreakdown").innerHTML =
+        Object.entries(chMap)
+          .filter(([, v]) => v.count > 0)
+          .map(
+            ([k, v]) =>
+              '<div class="meta">• <strong>' + escapeHtml(k) + "</strong>: " + v.count + " szt. (" + fmtPLN(v.sum) + ")</div>"
+          )
+          .join("") || '<div class="meta">Brak aktywnej sprzedaży w wybranym okresie.</div>';
+
+      const palletsCost = state.pallets.reduce((s, p) => s + parseNum(p.cost), 0);
+      const generalExpTotal = state.expenses
+        .filter((e) => e.type !== "pallet")
+        .reduce((s, e) => s + parseNum(e.amount), 0);
+      const palletExpTotal = state.expenses
+        .filter((e) => e.type === "pallet")
+        .reduce((s, e) => s + parseNum(e.amount), 0);
+      const extraCostTotal = generalExpTotal + palletExpTotal;
+
+      const grossSold = state.soldLogs
+        .filter((s) => !s.returned)
+        .reduce((s, item) => s + parseNum(item.soldPrice), 0);
+      const totalRefunds = state.returns.reduce((s, r) => s + parseNum(r.refundAmount), 0);
+      const netRevenue = grossSold - totalRefunds;
+
+      const totalOutflow = palletsCost + extraCostTotal + totalRefunds;
+      const netBalance = grossSold - totalOutflow;
+
+      const stockUnits = state.products.reduce((s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))), 0);
+      const stockRetailValue = state.products.reduce(
+        (s, pr) => s + Math.max(0, Math.round(parseNum(pr.stock))) * parseNum(pr.price),
+        0
+      );
+
+      document.getElementById("totalKpis").innerHTML =
+        '<div class="kpi"><div class="k-label">Przychód netto (po zwrotach)</div><div class="k-val">' +
+        fmtPLN(netRevenue) +
+        "</div></div>" +
+        '<div class="kpi"><div class="k-label">Zakup palet + koszty (' +
+        fmtPLN(generalExpTotal) +
+        " ogólne / " +
+        fmtPLN(palletExpTotal) +
+        ' palety)</div><div class="k-val">' +
+        fmtPLN(palletsCost + extraCostTotal) +
+        "</div></div>" +
+        '<div class="kpi"><div class="k-label">Bilans ogólny (po wszystkich kosztach)</div><div class="k-val ' +
+        (netBalance >= 0 ? "pos" : "neg") +
+        '">' +
+        (netBalance >= 0 ? "+" : "") +
+        fmtPLN(netBalance) +
+        "</div></div>" +
+        '<div class="kpi"><div class="k-label">Magazyn (szt. / wartość)</div><div class="k-val">' +
+        stockUnits +
+        " szt. (" +
+        fmtPLN(stockRetailValue) +
+        ")</div></div>";
+
+      const catMap = {};
+      state.expenses.forEach((e) => {
+        const cat = e.category || "Inny koszt";
+        catMap[cat] = (catMap[cat] || 0) + parseNum(e.amount);
+      });
+
+      const catEntries = Object.entries(catMap);
+      document.getElementById("expenseCategoryBreakdown").innerHTML = catEntries.length
+        ? '<div class="meta"><strong>Rozbicie kosztów wg kategorii:</strong> ' +
+          catEntries.map(([c, val]) => escapeHtml(c) + ": <strong>" + fmtPLN(val) + "</strong>").join(" • ") +
+          "</div>"
+        : "";
+    }
+
+    /* KOPIA ZAPASOWA JSON */
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "restart-system-kopia-" + todayStr() + ".json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importFile").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || !Array.isArray(parsed.pallets) || !Array.isArray(parsed.products)) {
+            showToast("Nieprawidłowy plik kopii!");
+            return;
+          }
+          state = {
+            pallets: parsed.pallets,
+            products: parsed.products,
+            soldLogs: Array.isArray(parsed.soldLogs) ? parsed.soldLogs : [],
+            returns: Array.isArray(parsed.returns) ? parsed.returns : [],
+            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+            updatedAt: Date.now()
+          };
+          saveState();
+          renderAll();
+          showToast("Wczytano kopię zapasową");
+        } catch (err) {
+          showToast("Błąd odczytu pliku JSON");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      state = emptyData();
+      saveState();
+      renderAll();
+      showToast("Wyczyszczono dane biznesowe");
+    });
+
+    /* SKANER FOTO + SKANER EAN */
+    document.addEventListener("DOMContentLoaded", () => {
+      const eanInputEl = document.getElementById("eanInput");
+      const eanCamWrap = document.getElementById("eanCameraWrap");
+      const eanVideoEl = document.getElementById("eanVideoPreview");
+      const eanInfoBox = document.getElementById("eanInfoBox");
+      const eanInfoContent = document.getElementById("eanInfoContent");
+      const eanReader = window.ZXing ? new ZXing.BrowserMultiFormatReader() : null;
+
+      /* 1. SKANUJ FOTO PRODUKTU */
+      document.getElementById("btnScanVisualPhoto")?.addEventListener("click", () => {
+        document.getElementById("visualSearchPhotoInput")?.click();
+      });
+
+      document.getElementById("visualSearchPhotoInput")?.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        compressPhotoFile(file, (dataUrl) => {
+          let freeIdx = currentPhotoList.findIndex((x) => !x);
+          if (freeIdx === -1) freeIdx = currentPhotoList.length < 5 ? currentPhotoList.length : 0;
+          currentPhotoList[freeIdx] = dataUrl;
+          currentPhotoData = currentPhotoList[0] || "";
+          renderProdSlots();
+
+          if (eanInfoBox && eanInfoContent) {
+            eanInfoBox.style.display = "block";
+            eanInfoContent.innerHTML = `
+              <div style="display:flex; gap:10px; align-items:center;">
+                <img src="${dataUrl}" alt="Skan foto" style="width:68px; height:68px; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
+                <div style="flex:1;">
+                  <div style="font-weight:700; font-size:0.86rem;">Zdjęcie dodane do karty</div>
+                  <div class="meta">Sprawdź produkt po zdjęciu lub nazwie:</div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+                    <a href="https://lens.google.com/" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none;">🔍 Google Lens</a>
+                    <a href="https://allegro.pl/" target="_blank" rel="noopener" class="btn btn-amber btn-sm" style="text-decoration:none;">🛒 Allegro</a>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+          showToast("Dodano zdjęcie produktu");
+        });
+        e.target.value = "";
+      });
+
+      /* 2. SKANER EAN I INFO EAN */
+      async function fetchProductByEan(ean) {
+        try {
+          const r1 = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
+          if (r1.ok) {
+            const d1 = await r1.json();
+            if (d1 && d1.status === 1 && d1.product) {
+              const p = d1.product;
+              const title = p.product_name_pl || p.product_name || p.generic_name || "";
+              const brand = p.brands || "";
+              const qty = p.quantity || "";
+              const img = p.image_front_small_url || p.image_url || "";
+              if (title || brand) {
+                return {
+                  title: [brand, title].filter(Boolean).join(" - "),
+                  desc: [qty, p.categories].filter(Boolean).join(" | "),
+                  price: "",
+                  img,
+                  source: "OpenFoodFacts"
+                };
+              }
+            }
+          }
+        } catch (_) {}
+
+        try {
+          const r2 = await fetch(`https://world.openbeautyfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
+          if (r2.ok) {
+            const d2 = await r2.json();
+            if (d2 && d2.status === 1 && d2.product) {
+              const p = d2.product;
+              const title = p.product_name_pl || p.product_name || "";
+              const brand = p.brands || "";
+              const qty = p.quantity || "";
+              const img = p.image_front_small_url || p.image_url || "";
+              if (title || brand) {
+                return {
+                  title: [brand, title].filter(Boolean).join(" - "),
+                  desc: [qty, p.categories].filter(Boolean).join(" | "),
+                  price: "",
+                  img,
+                  source: "OpenBeautyFacts"
+                };
+              }
+            }
+          }
+        } catch (_) {}
+
+        try {
+          const r3 = await fetch(`https://api.upcitemdb.com/prod/trial/lookup?upc=${encodeURIComponent(ean)}`);
+          if (r3.ok) {
+            const d3 = await r3.json();
+            const item = d3?.items?.[0];
+            if (item && (item.title || item.description || item.lowest_recorded_price)) {
+              return {
+                title: item.title || item.brand || "",
+                desc: item.description || [item.brand, item.model, item.color].filter(Boolean).join(" | "),
+                price: item.lowest_recorded_price || item.highest_recorded_price || "",
+                img: item.images?.[0] || "",
+                source: "UPCitemdb"
+              };
+            }
+          }
+        } catch (_) {}
+
+        return null;
+      }
+
+      async function showEanInfo(rawCode) {
+        const ean = String(rawCode || "").replace(/\s+/g, "").trim();
+        if (!ean || !eanInfoBox || !eanInfoContent) return;
+
+        if (eanInputEl) eanInputEl.value = ean;
+        eanInfoBox.style.display = "block";
+        eanInfoContent.innerHTML = `<div>Szukam kodu <strong>${escapeHtml(ean)}</strong>...</div>`;
+
+        const info = await fetchProductByEan(ean);
+        const allegroUrl = `https://allegro.pl/listing?string=${encodeURIComponent(ean)}`;
+        const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(ean)}`;
+
+        if (!info) {
+          eanInfoContent.innerHTML = `
+            <div><strong>EAN:</strong> ${escapeHtml(ean)}</div>
+            <div class="meta" style="margin-top:4px;">Brak wpisu w otwartych bazach EAN — sprawdź bezpośrednio:</div>
+            <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+              <a href="${allegroUrl}" target="_blank" rel="noopener" class="btn btn-amber btn-sm" style="text-decoration:none;">🛒 Szukaj na Allegro</a>
+              <a href="${googleUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none;">🔍 Google</a>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnHideEanData">Zamknij</button>
+            </div>
+          `;
+          document.getElementById("btnHideEanData")?.addEventListener("click", () => {
+            eanInfoBox.style.display = "none";
+          });
+          return;
+        }
+
+        const nameField = document.getElementById("prodName");
+        const descField = document.getElementById("prodDesc");
+        const marketPriceField = document.getElementById("prodMarket");
+
+        eanInfoContent.innerHTML = `
+          <div><strong>${escapeHtml(info.title || "Produkt")}</strong> <span style="opacity:0.7;">(${escapeHtml(info.source)})</span></div>
+          ${info.desc ? `<div class="meta" style="margin-top:4px;">${escapeHtml(info.desc)}</div>` : ""}
+          ${info.price ? `<div style="margin-top:4px;"><strong>Cena orientacyjna:</strong> ${escapeHtml(info.price)}</div>` : ""}
+          ${info.img ? `<img src="${info.img}" alt="" style="max-width:96px; max-height:96px; margin-top:6px; border-radius:6px; display:block;" />` : ""}
+          <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-green btn-sm" id="btnUseEanData">Wstaw do pól</button>
+            <a href="${allegroUrl}" target="_blank" rel="noopener" class="btn btn-amber btn-sm" style="text-decoration:none;">🛒 Allegro</a>
+            <a href="${googleUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none;">🔍 Google</a>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnHideEanData">Zamknij</button>
+          </div>
+        `;
+
+        document.getElementById("btnUseEanData")?.addEventListener("click", () => {
+          if (nameField && info.title) {
+            nameField.value = info.title;
+            nameField.dispatchEvent(new Event("input"));
+          }
+          if (descField && info.desc) {
+            descField.value = info.desc;
+            descField.dispatchEvent(new Event("input"));
+          }
+          if (marketPriceField && info.price) {
+            marketPriceField.value = info.price;
+            marketPriceField.dispatchEvent(new Event("input"));
+          }
+          eanInfoBox.style.display = "none";
+        });
+
+        document.getElementById("btnHideEanData")?.addEventListener("click", () => {
+          eanInfoBox.style.display = "none";
+        });
+      }
+
+      function setEanValue(rawCode) {
+        const code = (rawCode || "").replace(/\s+/g, "").trim();
+        if (!code || !eanInputEl) return;
+        eanInputEl.value = code;
+        eanInputEl.dispatchEvent(new Event("input"));
+        showEanInfo(code);
+      }
+
+      document.getElementById("btnPickEanFromGallery")?.addEventListener("click", () => {
+        document.getElementById("eanPhotoFile")?.click();
+      });
+
+      document.getElementById("eanPhotoFile")?.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file || !eanReader) return;
+        const imgUrl = URL.createObjectURL(file);
+        try {
+          const res = await eanReader.decodeFromImageUrl(imgUrl);
+          setEanValue(res.getText());
+        } catch {
+          showToast("Nie odczytano EAN ze zdjęcia — spróbuj kamerą na żywo");
+        } finally {
+          URL.revokeObjectURL(imgUrl);
+          e.target.value = "";
+        }
+      });
+
+      document.getElementById("btnScanEanLive")?.addEventListener("click", async () => {
+        if (!eanCamWrap || !eanVideoEl || !eanReader) return;
+        eanCamWrap.style.display = "block";
+        try {
+          await eanReader.decodeFromVideoDevice(null, eanVideoEl, (res) => {
+            if (res) {
+              setEanValue(res.getText());
+              eanReader.reset();
+              eanCamWrap.style.display = "none";
+            }
+          });
+        } catch {
+          showToast("Brak dostępu do kamery (sprawdź uprawnienia)");
+          eanCamWrap.style.display = "none";
+        }
+      });
+
+      document.getElementById("btnCloseEanCam")?.addEventListener("click", () => {
+        if (eanReader) eanReader.reset();
+        if (eanCamWrap) eanCamWrap.style.display = "none";
+      });
+
+      document.getElementById("btnLookupEanHere")?.addEventListener("click", () => {
+        const code = (eanInputEl?.value || "").trim();
+        if (!code) {
+          showToast("Najpierw wpisz lub zeskanuj kod EAN");
+          return;
+        }
+        showEanInfo(code);
+      });
+    });
+
+    function renderAll() {
+      renderSelects();
+      renderPallets();
+      window.renderWarehouseAndSales();
+      renderReturns();
+      renderExpenses();
+      renderReports();
+      renderProdSlots();
+      window.updatePalletUnitPreview();
+      window.updateProductMarginPreview();
+    }
+
+    function initApp() {
+      checkStorage();
+      state = loadState();
+      setBadgeStatus("Lokalnie", "var(--muted)");
+
+      const palDateEl = document.getElementById("palDate");
+      const expDateEl = document.getElementById("expDate");
+      const retDateEl = document.getElementById("retDate");
+      const periodDateEl = document.getElementById("periodDateInput");
+      const periodMonthEl = document.getElementById("periodMonthInput");
+
+      if (palDateEl && !palDateEl.value) palDateEl.value = todayStr();
+      if (expDateEl && !expDateEl.value) expDateEl.value = todayStr();
+      if (retDateEl && !retDateEl.value) retDateEl.value = todayStr();
+      if (periodDateEl && !periodDateEl.value) periodDateEl.value = currentPeriodDate;
+      if (periodMonthEl && !periodMonthEl.value) periodMonthEl.value = currentPeriodMonth;
+
+      renderAll();
+      pullFromCloud(false);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+
+</html>
