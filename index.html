@@ -1268,7 +1268,6 @@
 
     let state = emptyData();
 
-    /* ZABEZPIECZENIE JASNEGO KALENDARZYKA + OTWIERANIE PO KLIKNIĘCIU */
     function enforceCalendarPickerStyle() {
       document.querySelectorAll('input[type="date"], input[type="month"]').forEach((inp) => {
         inp.classList.add("rs-date-field");
@@ -1288,7 +1287,6 @@
       });
     }
 
-    /* INDEXEDDB (PEWNA PAMIĘĆ ZDJĘĆ) */
     function openIdb() {
       return new Promise((resolve, reject) => {
         if (!("indexedDB" in window)) return reject(new Error("No IndexedDB"));
@@ -1392,7 +1390,6 @@
       });
     }
 
-    /* SUPABASE REST API */
     function supaHeaders() {
       return {
         apikey: SUPABASE_KEY,
@@ -1540,7 +1537,6 @@
       pullFromCloud(true);
     });
 
-    /* PAMIĘĆ LOKALNA + INDEXEDDB + CHMURA */
     function checkStorage() {
       try {
         const k = "__rs_test__";
@@ -1587,7 +1583,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    /* NAWIGACJA */
     function switchTab(tabId) {
       document.querySelectorAll(".tab-btn, .side-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.tab === tabId);
@@ -1603,7 +1598,6 @@
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
-    /* OBLICZENIA PALET I KOSZTÓW */
     function getPalletExpensesTotal(palletId) {
       if (!palletId || !Array.isArray(state.expenses)) return 0;
       return state.expenses
@@ -1681,7 +1675,6 @@
       showToast("Zapisano: " + name + " (" + fmtPLN(unitCost) + "/szt.)");
     });
 
-    /* PRODUKTY I MAGAZYN */
     window.syncProductCostFromSelectedPallet = function () {
       const palId = document.getElementById("prodPallet").value;
       const pal = state.pallets.find((p) => p.id === palId);
@@ -2110,7 +2103,6 @@
       }
     };
 
-    /* STRONICOWANIE I FILTRY HISTORII SPRZEDAŻY */
     window.onSoldFilterChange = function () {
       soldCurrentPage = 1;
       window.renderWarehouseAndSales();
@@ -2129,7 +2121,6 @@
       window.renderWarehouseAndSales();
     };
 
-    /* ZWROTY */
     window.prepareReturnForSale = function (saleId) {
       switchTab("tab-zwroty");
       const sel = document.getElementById("retSaleSelect");
@@ -2246,7 +2237,6 @@
       showToast("Usunięto wpis zwrotu");
     };
 
-    /* KOSZTY (OGÓLNE vs DO PALETY) */
     window.toggleExpensePalletField = function () {
       const type = document.getElementById("expType").value;
       const wrap = document.getElementById("expPalletWrap");
@@ -2309,7 +2299,6 @@
       showToast("Usunięto koszt");
     };
 
-    /* FINANSE I OKRESY */
     function formatDisplayDatePL(isoDate) {
       if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return "-";
       const [y, m, d] = isoDate.split("-");
@@ -3133,7 +3122,6 @@
         : "";
     }
 
-    /* KOPIA ZAPASOWA JSON */
     document.getElementById("exportBtn").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -3176,7 +3164,6 @@
       showToast("Wyczyszczono dane biznesowe");
     });
 
-    /* SKANER FOTO (SUPABASE EDGE FUNCTION -> OPENAI) + SKANER EAN (SIEĆ + ALLEGRO) */
     document.addEventListener("DOMContentLoaded", () => {
       const eanInputEl = document.getElementById("eanInput");
       const eanCamWrap = document.getElementById("eanCameraWrap");
@@ -3332,7 +3319,6 @@
               <button type="button" class="btn btn-ghost btn-sm" id="btnHideEanData">Zamknij</button>
             </div>
           `;
-          `;
 
           document.getElementById("btnUseAiPhotoData")?.addEventListener("click", () => {
             applyDetectedProductToForm(aiResult, "");
@@ -3348,7 +3334,7 @@
 
       async function fetchProductByEan(ean) {
         try {
-          const r1 = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
+          const r1 = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}`);
           if (r1.ok) {
             const d1 = await r1.json();
             if (d1 && d1.status === 1 && d1.product) {
