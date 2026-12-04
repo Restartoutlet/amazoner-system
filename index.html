@@ -3309,7 +3309,10 @@
           }
 
           const queryTerm = [aiResult.brand, aiResult.model, aiResult.name].filter(Boolean).join(" ").trim();
-          const allegroSearchUrl = `https://allegro.pl/listing?string=${encodeURIComponent(queryTerm || aiResult.name || "produkt")}`;
+          const qEnc = encodeURIComponent(queryTerm || aiResult.name || "produkt");
+          const allegroSearchUrl = `https://allegro.pl/listing?string=${qEnc}`;
+          const ceneoSearchUrl = `https://www.ceneo.pl/;szukaj-${qEnc}`;
+          const googleSearchUrl = `https://www.google.com/search?q=${qEnc}`;
 
           eanInfoContent.innerHTML = `
             <div style="display:flex; gap:10px; align-items:flex-start;">
@@ -3323,9 +3326,12 @@
             </div>
             <div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="btn btn-green btn-sm" id="btnUseAiPhotoData">Wstaw do pól</button>
-              <a href="${allegroSearchUrl}" target="_blank" rel="noopener" class="btn btn-amber btn-sm" style="text-decoration:none;">🛒 Sprawdź ceny na Allegro</a>
+              <a href="${allegroSearchUrl}" target="_blank" rel="noopener" class="btn btn-amber btn-sm" style="text-decoration:none;">🛒 Allegro</a>
+              <a href="${ceneoSearchUrl}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="text-decoration:none;">💰 Ceneo</a>
+              <a href="${googleSearchUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none;">🔍 Google</a>
               <button type="button" class="btn btn-ghost btn-sm" id="btnHideEanData">Zamknij</button>
             </div>
+          `;
           `;
 
           document.getElementById("btnUseAiPhotoData")?.addEventListener("click", () => {
