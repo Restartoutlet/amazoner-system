@@ -1158,6 +1158,7 @@
     const SUPABASE_TABLE = "restart_system_store";
     const CLOUD_ROW_ID = "main_state";
     const ANALYZE_PRODUCT_FN_URL = SUPABASE_URL + "/functions/v1/analyze-product-";
+    const LOOKUP_EAN_OPENAI_FN_URL = SUPABASE_URL + "/functions/v1/lookup-eam-openai-";
 
     const STORAGE_KEY = "restart_system_v2_data";
     const IDB_NAME = "restart_system_db";
@@ -3248,6 +3249,35 @@
         };
       }
 
+      async function lookupEanViaOpenAI(ean) {
+        try {
+          const resp = await fetch(LOOKUP_EAN_OPENAI_FN_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: SUPABASE_KEY,
+              Authorization: "Bearer " + SUPABASE_KEY
+            },
+            body: JSON.stringify({ ean })
+          });
+          if (!resp.ok) return null;
+          const payload = await resp.json();
+          if (!payload || payload.found === false || !payload.name) return null;
+          return {
+            name: String(payload.name || "").trim(),
+            brand: String(payload.brand || "").trim(),
+            model: String(payload.model || "").trim(),
+            desc: String(payload.desc || "").trim(),
+            price: parseNum(payload.price),
+            img: String(payload.img || "").trim(),
+            source: String(payload.source || "OpenAI EAN")
+          };
+        } catch (err) {
+          console.warn("Błąd lookupEanViaOpenAI:", err);
+          return null;
+        }
+      }
+
       document.getElementById("btnScanVisualPhoto")?.addEventListener("click", () => {
         document.getElementById("visualSearchPhotoInput")?.click();
       });
@@ -3333,6 +3363,11 @@
       });
 
       async function fetchProductByEan(ean) {
+        const aiEanResult = await lookupEanViaOpenAI(ean);
+        if (aiEanResult && aiEanResult.name) {
+          return aiEanResult;
+        }
+
         try {
           const r1 = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}`);
           if (r1.ok) {
@@ -3411,7 +3446,7 @@
 
         if (eanInputEl) eanInputEl.value = ean;
         eanInfoBox.style.display = "block";
-        eanInfoContent.innerHTML = `<div>Szukam kodu EAN <strong>${escapeHtml(ean)}</strong> w sieci i przygotowuję link do Allegro...</div>`;
+        eanInfoContent.innerHTML = `<div>Szukam kodu EAN <strong>${escapeHtml(ean)}</strong> przez OpenAI i bazy produktów...</div>`;
 
         const info = await fetchProductByEan(ean);
         const allegroEanUrl = `https://allegro.pl/listing?string=${encodeURIComponent(ean)}`;
@@ -3421,7 +3456,7 @@
         if (!info) {
           eanInfoContent.innerHTML = `
             <div><strong>EAN:</strong> ${escapeHtml(ean)}</div>
-            <div class="meta" style="margin-top:4px;">Brak wpisu w otwartych bazach EAN — otwórz bezpośrednio wyniki po tym kodzie na Allegro lub w sieci:</div>
+            <div class="meta" style="margin-top:4px;">Brak wpisu po tym kodzie — otwórz bezpośrednio wyniki na Allegro lub w sieci:</div>
             <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
               <a href="${allegroEanUrl}" target="_blank" rel="noopener" class="btn btn-amber btn-sm" style="text-decoration:none;">🛒 Allegro po EAN</a>
               <a href="${ceneoEanUrl}" target="_blank" rel="noopener" class="btn btn-green btn-sm" style="text-decoration:none;">💰 Ceneo po EAN</a>
@@ -3442,7 +3477,7 @@
           <div><strong>${escapeHtml(info.name || "Produkt")}</strong> <span style="opacity:0.7;">(${escapeHtml(info.source)} • EAN: ${escapeHtml(ean)})</span></div>
           ${(info.brand || info.model) ? `<div class="meta" style="margin-top:4px;">Marka / model: <strong>${escapeHtml(formatBrandModel(info.brand, info.model))}</strong></div>` : ""}
           ${info.desc ? `<div class="meta" style="margin-top:4px;">${escapeHtml(info.desc)}</div>` : ""}
-          ${info.price > 0 ? `<div style="margin-top:4px;"><strong>Cena orientacyjna:</strong> ${fmtPLN(info.price)}</div>` : ""}
+          ${info.price > 0 ? `<div style="margin-top:4px;"><strong>Cena orientacyjna:</strong> <span class="pos">${fmtPLN(info.price)}</span></div>` : ""}
           ${info.img ? `<img src="${info.img}" alt="" style="max-width:96px; max-height:96px; margin-top:6px; border-radius:6px; display:block;" />` : ""}
           <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-green btn-sm" id="btnUseEanData">Wstaw do pól</button>
