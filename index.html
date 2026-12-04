@@ -803,6 +803,16 @@
                   <span class="scan-sub-link" id="btnPickEanFromGallery">🖼️ Odczytaj EAN ze zdjęcia w galerii</span>
                 </div>
 
+                <div style="margin-top:8px; padding:9px 10px; background:var(--surface); border:1px solid var(--border); border-radius:10px;">
+                  <label for="openaiApiKeyInput" style="margin-bottom:4px;">Klucz OpenAI API (zapisywany tylko lokalnie w tej przeglądarce)</label>
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    <input id="openaiApiKeyInput" type="password" placeholder="sk-... (tylko na tym urządzeniu)" style="flex:1; padding:8px 10px; font-size:0.84rem;" />
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnToggleOpenAiKey">Pokaż</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="btnSaveOpenAiKey">Zapisz klucz</button>
+                  </div>
+                  <div class="meta" id="openaiKeyStatus" style="margin-top:4px;">Klucz nie trafia do kodu ani chmury — siedzi tylko lokalnie w przeglądarce.</div>
+                </div>
+
                 <div id="eanCameraWrap" style="display:none; margin-top:8px;">
                   <video id="eanVideoPreview"
                     style="width:100%; max-width:420px; border-radius:8px; background:#000;"></video>
@@ -1159,6 +1169,7 @@
     const CLOUD_ROW_ID = "main_state";
 
     const STORAGE_KEY = "restart_system_v2_data";
+    const OPENAI_KEY_STORAGE = "restart_system_openai_api_key_v1";
     const IDB_NAME = "restart_system_db";
     const IDB_STORE = "app_state";
     const CHANNELS = ["Shopify", "Allegro", "OLX", "Vinted", "Facebook", "Targ", "Selmo"];
@@ -3175,14 +3186,169 @@
       showToast("Wyczyszczono dane biznesowe");
     });
 
-    /* SKANER FOTO + SKANER EAN */
+    /* LOKALNY KLUCZ OPENAI + SKANER FOTO (OPENAI) + SKANER EAN (SIEĆ + ALLEGRO) */
+    function getLocalOpenAiKey() {
+      try {
+        return (window.localStorage.getItem(OPENAI_KEY_STORAGE) || "").trim();
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function setLocalOpenAiKey(val) {
+      try {
+        const clean = String(val || "").trim();
+        if (clean) {
+          window.localStorage.setItem(OPENAI_KEY_STORAGE, clean);
+        } else {
+          window.localStorage.removeItem(OPENAI_KEY_STORAGE);
+        }
+      } catch (_) {}
+      refreshOpenAiKeyUi();
+    }
+
+    function refreshOpenAiKeyUi() {
+      const inp = document.getElementById("openaiApiKeyInput");
+      const st = document.getElementById("openaiKeyStatus");
+      const k = getLocalOpenAiKey();
+      if (inp && document.activeElement !== inp) {
+        inp.value = k;
+      }
+      if (st) {
+        st.textContent = k
+          ? "Klucz zapisany lokalnie w tej przeglądarce (nie trafia do kodu ani chmury)."
+          : "Brak lokalnego klucza OpenAI — wpisz go tutaj, aby Skanuj foto rozpoznawało produkt.";
+      }
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       const eanInputEl = document.getElementById("eanInput");
       const eanCamWrap = document.getElementById("eanCameraWrap");
       const eanVideoEl = document.getElementById("eanVideoPreview");
       const eanInfoBox = document.getElementById("eanInfoBox");
       const eanInfoContent = document.getElementById("eanInfoContent");
+      const keyInputEl = document.getElementById("openaiApiKeyInput");
       const eanReader = window.ZXing ? new ZXing.BrowserMultiFormatReader() : null;
+
+      refreshOpenAiKeyUi();
+
+      document.getElementById("btnToggleOpenAiKey")?.addEventListener("click", () => {
+        if (!keyInputEl) return;
+        keyInputEl.type = keyInputEl.type === "password" ? "text" : "password";
+      });
+
+      document.getElementById("btnSaveOpenAiKey")?.addEventListener("click", () => {
+        if (!keyInputEl) return;
+        setLocalOpenAiKey(keyInputEl.value);
+        showToast(getLocalOpenAiKey() ? "Zapisano klucz OpenAI lokalnie" : "Usunięto klucz OpenAI");
+      });
+
+      function applyDetectedProductToForm(data, fallbackEan) {
+        const nameField = document.getElementById("prodName");
+        const brandField = document.getElementById("prodBrand");
+        const modelField = document.getElementById("prodModel");
+        const descField = document.getElementById("prodDesc");
+        const marketField = document.getElementById("prodMarket");
+        const priceField = document.getElementById("prodPrice");
+
+        if (nameField && data.name) {
+          nameField.value = data.name;
+          nameField.dispatchEvent(new Event("input"));
+        }
+        if (brandField && data.brand) {
+          brandField.value = data.brand;
+          brandField.dispatchEvent(new Event("input"));
+        }
+        if (modelField && data.model) {
+          modelField.value = data.model;
+          modelField.dispatchEvent(new Event("input"));
+        }
+        if (descField && data.desc) {
+          descField.value = data.desc;
+          descField.dispatchEvent(new Event("input"));
+        }
+        const priceNum = parseNum(data.price);
+        if (priceNum > 0) {
+          if (marketField) {
+            marketField.value = priceNum.toFixed(2);
+            marketField.dispatchEvent(new Event("input"));
+          }
+          if (priceField && !parseNum(priceField.value)) {
+            priceField.value = priceNum.toFixed(2);
+            priceField.dispatchEvent(new Event("input"));
+          }
+        }
+        if (eanInputEl && fallbackEan && !eanInputEl.value.trim()) {
+          eanInputEl.value = fallbackEan;
+        }
+        showToast("Wstawiono dane produktu do formularza");
+      }
+
+      async function analyzePhotoWithOpenAi(dataUrl) {
+        const apiKey = getLocalOpenAiKey();
+        if (!apiKey) {
+          return {
+            error: "Najpierw wpisz swój klucz OpenAI API w polu powyżej i kliknij „Zapisz klucz”."
+          };
+        }
+
+        const promptText =
+          "Rozpoznaj produkt ze zdjęcia pod kątem sprzedaży outletowej/wtórnej w Polsce. " +
+          "Odpowiedz WYŁĄCZNIE poprawnym obiektem JSON (bez bloków markdown ```) z kluczami: " +
+          '{"name":"krótka konkretna nazwa po polsku","brand":"marka lub pusty ciąg","model":"model lub pusty ciąg","desc":"co to za przedmiot, stan widoczny na zdjęciu, główne cechy","price":liczba_szacowana_cena_rynkowa_w_pln_lub_0}';
+
+        const resp = await fetch("[https://api.openai.com/v1/chat/completions](https://api.openai.com/v1/chat/completions)", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + apiKey
+          },
+          body: JSON.stringify({
+            model: "gpt-4o-mini",
+            response_format: { type: "json_object" },
+            max_tokens: 350,
+            messages: [
+              {
+                role: "user",
+                content: [
+                  { type: "text", text: promptText },
+                  { type: "image_url", image_url: { url: dataUrl, detail: "low" } }
+                ]
+              }
+            ]
+          })
+        });
+
+        if (!resp.ok) {
+          let errMsg = "Błąd OpenAI (HTTP " + resp.status + ")";
+          try {
+            const errJson = await resp.json();
+            if (errJson?.error?.message) errMsg = errJson.error.message;
+          } catch (_) {}
+          return { error: errMsg };
+        }
+
+        const json = await resp.json();
+        const rawContent = json?.choices?.[0]?.message?.content || "{}";
+        try {
+          const parsed = JSON.parse(rawContent);
+          return {
+            name: String(parsed.name || "").trim(),
+            brand: String(parsed.brand || "").trim(),
+            model: String(parsed.model || "").trim(),
+            desc: String(parsed.desc || "").trim(),
+            price: parseNum(parsed.price)
+          };
+        } catch (_) {
+          return {
+            name: "",
+            brand: "",
+            model: "",
+            desc: String(rawContent || "").trim(),
+            price: 0
+          };
+        }
+      }
 
       document.getElementById("btnScanVisualPhoto")?.addEventListener("click", () => {
         document.getElementById("visualSearchPhotoInput")?.click();
@@ -3191,37 +3357,81 @@
       document.getElementById("visualSearchPhotoInput")?.addEventListener("change", (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        compressPhotoFile(file, (dataUrl) => {
+        compressPhotoFile(file, async (dataUrl) => {
           let freeIdx = currentPhotoList.findIndex((x) => !x);
           if (freeIdx === -1) freeIdx = currentPhotoList.length < 5 ? currentPhotoList.length : 0;
           currentPhotoList[freeIdx] = dataUrl;
           currentPhotoData = currentPhotoList[0] || "";
           renderProdSlots();
 
-          if (eanInfoBox && eanInfoContent) {
-            eanInfoBox.style.display = "block";
+          if (!eanInfoBox || !eanInfoContent) return;
+          eanInfoBox.style.display = "block";
+          eanInfoContent.innerHTML = `
+            <div style="display:flex; gap:10px; align-items:center;">
+              <img src="${dataUrl}" alt="Skan foto" style="width:68px; height:68px; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
+              <div>
+                <div style="font-weight:700; font-size:0.88rem;">Analizuję zdjęcie przez OpenAI...</div>
+                <div class="meta">Rozpoznaję produkt, markę/model, opis i szacowaną cenę.</div>
+              </div>
+            </div>
+          `;
+
+          const aiResult = await analyzePhotoWithOpenAi(dataUrl);
+          if (aiResult.error) {
             eanInfoContent.innerHTML = `
-              <div style="display:flex; gap:10px; align-items:center;">
+              <div style="display:flex; gap:10px; align-items:flex-start;">
                 <img src="${dataUrl}" alt="Skan foto" style="width:68px; height:68px; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
                 <div style="flex:1;">
-                  <div style="font-weight:700; font-size:0.86rem;">Zdjęcie dodane do karty</div>
-                  <div class="meta">Sprawdź produkt po zdjęciu lub nazwie:</div>
-                  <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
-                    <a href="https://lens.google.com/" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none;">🔍 Google Lens</a>
-                    <a href="https://allegro.pl/" target="_blank" rel="noopener" class="btn btn-amber btn-sm" style="text-decoration:none;">🛒 Allegro</a>
+                  <div class="neg" style="font-size:0.86rem;">${escapeHtml(aiResult.error)}</div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+                    <a href="[https://lens.google.com/](https://lens.google.com/)" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none;">🔍 Google Lens</a>
+                    <a href="[https://allegro.pl/](https://allegro.pl/)" target="_blank" rel="noopener" class="btn btn-amber btn-sm" style="text-decoration:none;">🛒 Allegro</a>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnHideEanData">Zamknij</button>
                   </div>
                 </div>
               </div>
             `;
+            document.getElementById("btnHideEanData")?.addEventListener("click", () => {
+              eanInfoBox.style.display = "none";
+            });
+            return;
           }
-          showToast("Dodano zdjęcie produktu");
+
+          const queryTerm = [aiResult.brand, aiResult.model, aiResult.name].filter(Boolean).join(" ").trim();
+          const allegroSearchUrl = `[https://allegro.pl/listing?string=$](https://allegro.pl/listing?string=$){encodeURIComponent(queryTerm || aiResult.name || "produkt")}`;
+
+          eanInfoContent.innerHTML = `
+            <div style="display:flex; gap:10px; align-items:flex-start;">
+              <img src="${dataUrl}" alt="Skan foto" style="width:74px; height:74px; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
+              <div style="flex:1;">
+                <div style="font-weight:700; font-size:0.92rem;">${escapeHtml(aiResult.name || "Rozpoznany produkt")}</div>
+                ${(aiResult.brand || aiResult.model) ? `<div class="meta">Marka / model: <strong>${escapeHtml(formatBrandModel(aiResult.brand, aiResult.model))}</strong></div>` : ""}
+                ${aiResult.desc ? `<div class="meta" style="margin-top:4px;">${escapeHtml(aiResult.desc)}</div>` : ""}
+                ${aiResult.price > 0 ? `<div style="margin-top:4px; font-size:0.84rem;"><strong>Szacowana cena rynkowa:</strong> <span class="pos">${fmtPLN(aiResult.price)}</span></div>` : ""}
+              </div>
+            </div>
+            <div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-green btn-sm" id="btnUseAiPhotoData">Wstaw do pól</button>
+              <a href="${allegroSearchUrl}" target="_blank" rel="noopener" class="btn btn-amber btn-sm" style="text-decoration:none;">🛒 Sprawdź ceny na Allegro</a>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnHideEanData">Zamknij</button>
+            </div>
+          `;
+
+          document.getElementById("btnUseAiPhotoData")?.addEventListener("click", () => {
+            applyDetectedProductToForm(aiResult, "");
+            eanInfoBox.style.display = "none";
+          });
+
+          document.getElementById("btnHideEanData")?.addEventListener("click", () => {
+            eanInfoBox.style.display = "none";
+          });
         });
         e.target.value = "";
       });
 
       async function fetchProductByEan(ean) {
         try {
-          const r1 = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
+          const r1 = await fetch(`[https://world.openfoodfacts.org/api/v2/product/$](https://world.openfoodfacts.org/api/v2/product/$){encodeURIComponent(ean)}.json`);
           if (r1.ok) {
             const d1 = await r1.json();
             if (d1 && d1.status === 1 && d1.product) {
@@ -3232,9 +3442,11 @@
               const img = p.image_front_small_url || p.image_url || "";
               if (title || brand) {
                 return {
-                  title: [brand, title].filter(Boolean).join(" - "),
+                  name: title || brand,
+                  brand,
+                  model: "",
                   desc: [qty, p.categories].filter(Boolean).join(" | "),
-                  price: "",
+                  price: 0,
                   img,
                   source: "OpenFoodFacts"
                 };
@@ -3244,7 +3456,7 @@
         } catch (_) {}
 
         try {
-          const r2 = await fetch(`https://world.openbeautyfacts.org/api/v2/product/${encodeURIComponent(ean)}.json`);
+          const r2 = await fetch(`[https://world.openbeautyfacts.org/api/v2/product/$](https://world.openbeautyfacts.org/api/v2/product/$){encodeURIComponent(ean)}.json`);
           if (r2.ok) {
             const d2 = await r2.json();
             if (d2 && d2.status === 1 && d2.product) {
@@ -3255,9 +3467,11 @@
               const img = p.image_front_small_url || p.image_url || "";
               if (title || brand) {
                 return {
-                  title: [brand, title].filter(Boolean).join(" - "),
+                  name: title || brand,
+                  brand,
+                  model: "",
                   desc: [qty, p.categories].filter(Boolean).join(" | "),
-                  price: "",
+                  price: 0,
                   img,
                   source: "OpenBeautyFacts"
                 };
@@ -3267,15 +3481,17 @@
         } catch (_) {}
 
         try {
-          const r3 = await fetch(`https://api.upcitemdb.com/prod/trial/lookup?upc=${encodeURIComponent(ean)}`);
+          const r3 = await fetch(`[https://api.upcitemdb.com/prod/trial/lookup?upc=$](https://api.upcitemdb.com/prod/trial/lookup?upc=$){encodeURIComponent(ean)}`);
           if (r3.ok) {
             const d3 = await r3.json();
             const item = d3?.items?.[0];
             if (item && (item.title || item.description || item.lowest_recorded_price)) {
               return {
-                title: item.title || item.brand || "",
+                name: item.title || item.brand || "",
+                brand: item.brand || "",
+                model: item.model || "",
                 desc: item.description || [item.brand, item.model, item.color].filter(Boolean).join(" | "),
-                price: item.lowest_recorded_price || item.highest_recorded_price || "",
+                price: parseNum(item.lowest_recorded_price || item.highest_recorded_price || 0),
                 img: item.images?.[0] || "",
                 source: "UPCitemdb"
               };
@@ -3292,19 +3508,21 @@
 
         if (eanInputEl) eanInputEl.value = ean;
         eanInfoBox.style.display = "block";
-        eanInfoContent.innerHTML = `<div>Szukam kodu <strong>${escapeHtml(ean)}</strong>...</div>`;
+        eanInfoContent.innerHTML = `<div>Szukam kodu EAN <strong>${escapeHtml(ean)}</strong> w sieci i przygotowuję link do Allegro...</div>`;
 
         const info = await fetchProductByEan(ean);
-        const allegroUrl = `https://allegro.pl/listing?string=${encodeURIComponent(ean)}`;
-        const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(ean)}`;
+        const allegroEanUrl = `[https://allegro.pl/listing?string=$](https://allegro.pl/listing?string=$){encodeURIComponent(ean)}`;
+        const googleEanUrl = `[https://www.google.com/search?q=$](https://www.google.com/search?q=$){encodeURIComponent(ean)}`;
+        const ceneoEanUrl = `[https://www.ceneo.pl/;szukaj-$](https://www.ceneo.pl/;szukaj-$){encodeURIComponent(ean)}`;
 
         if (!info) {
           eanInfoContent.innerHTML = `
             <div><strong>EAN:</strong> ${escapeHtml(ean)}</div>
-            <div class="meta" style="margin-top:4px;">Brak wpisu w otwartych bazach EAN — sprawdź bezpośrednio:</div>
+            <div class="meta" style="margin-top:4px;">Brak wpisu w otwartych bazach EAN — otwórz bezpośrednio wyniki po tym kodzie na Allegro lub w sieci:</div>
             <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
-              <a href="${allegroUrl}" target="_blank" rel="noopener" class="btn btn-amber btn-sm" style="text-decoration:none;">🛒 Szukaj na Allegro</a>
-              <a href="${googleUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none;">🔍 Google</a>
+              <a href="${allegroEanUrl}" target="_blank" rel="noopener" class="btn btn-amber btn-sm" style="text-decoration:none;">🛒 Allegro po EAN</a>
+              <a href="${ceneoEanUrl}" target="_blank" rel="noopener" class="btn btn-green btn-sm" style="text-decoration:none;">💰 Ceneo po EAN</a>
+              <a href="${googleEanUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none;">🔍 Google po EAN</a>
               <button type="button" class="btn btn-ghost btn-sm" id="btnHideEanData">Zamknij</button>
             </div>
           `;
@@ -3314,36 +3532,25 @@
           return;
         }
 
-        const nameField = document.getElementById("prodName");
-        const descField = document.getElementById("prodDesc");
-        const marketPriceField = document.getElementById("prodMarket");
+        const queryForAllegro = [info.brand, info.model, info.name, ean].filter(Boolean).join(" ").trim();
+        const allegroQueryUrl = `[https://allegro.pl/listing?string=$](https://allegro.pl/listing?string=$){encodeURIComponent(queryForAllegro || ean)}`;
 
         eanInfoContent.innerHTML = `
-          <div><strong>${escapeHtml(info.title || "Produkt")}</strong> <span style="opacity:0.7;">(${escapeHtml(info.source)})</span></div>
+          <div><strong>${escapeHtml(info.name || "Produkt")}</strong> <span style="opacity:0.7;">(${escapeHtml(info.source)} • EAN: ${escapeHtml(ean)})</span></div>
+          ${(info.brand || info.model) ? `<div class="meta" style="margin-top:4px;">Marka / model: <strong>${escapeHtml(formatBrandModel(info.brand, info.model))}</strong></div>` : ""}
           ${info.desc ? `<div class="meta" style="margin-top:4px;">${escapeHtml(info.desc)}</div>` : ""}
-          ${info.price ? `<div style="margin-top:4px;"><strong>Cena orientacyjna:</strong> ${escapeHtml(info.price)}</div>` : ""}
+          ${info.price > 0 ? `<div style="margin-top:4px;"><strong>Cena orientacyjna:</strong> ${fmtPLN(info.price)}</div>` : ""}
           ${info.img ? `<img src="${info.img}" alt="" style="max-width:96px; max-height:96px; margin-top:6px; border-radius:6px; display:block;" />` : ""}
           <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-green btn-sm" id="btnUseEanData">Wstaw do pól</button>
-            <a href="${allegroUrl}" target="_blank" rel="noopener" class="btn btn-amber btn-sm" style="text-decoration:none;">🛒 Allegro</a>
-            <a href="${googleUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none;">🔍 Google</a>
+            <a href="${allegroQueryUrl}" target="_blank" rel="noopener" class="btn btn-amber btn-sm" style="text-decoration:none;">🛒 Allegro</a>
+            <a href="${googleEanUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none;">🔍 Google</a>
             <button type="button" class="btn btn-ghost btn-sm" id="btnHideEanData">Zamknij</button>
           </div>
         `;
 
         document.getElementById("btnUseEanData")?.addEventListener("click", () => {
-          if (nameField && info.title) {
-            nameField.value = info.title;
-            nameField.dispatchEvent(new Event("input"));
-          }
-          if (descField && info.desc) {
-            descField.value = info.desc;
-            descField.dispatchEvent(new Event("input"));
-          }
-          if (marketPriceField && info.price) {
-            marketPriceField.value = info.price;
-            marketPriceField.dispatchEvent(new Event("input"));
-          }
+          applyDetectedProductToForm(info, ean);
           eanInfoBox.style.display = "none";
         });
 
@@ -3419,6 +3626,7 @@
       renderExpenses();
       renderReports();
       renderProdSlots();
+      refreshOpenAiKeyUi();
       enforceCalendarPickerStyle();
       window.updatePalletUnitPreview();
       window.updateProductMarginPreview();
