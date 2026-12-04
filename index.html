@@ -171,16 +171,20 @@
     }
 
     input[type="date"],
-    input[type="month"] {
+    input[type="month"],
+    input.rs-date-field {
       color-scheme: dark;
+      background-color: var(--surface);
+      color: var(--text);
       cursor: pointer;
       padding-right: 10px;
     }
 
     input[type="date"]::-webkit-calendar-picker-indicator,
-    input[type="month"]::-webkit-calendar-picker-indicator {
-      filter: invert(1) brightness(2);
-      opacity: 1;
+    input[type="month"]::-webkit-calendar-picker-indicator,
+    input.rs-date-field::-webkit-calendar-picker-indicator {
+      filter: invert(1) brightness(2.5) contrast(1.2);
+      opacity: 1 !important;
       cursor: pointer;
       width: 20px;
       height: 20px;
@@ -487,6 +491,26 @@
       gap: 8px;
       flex-wrap: wrap;
       margin-top: 10px;
+    }
+
+    .pager-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 10px 0 12px 0;
+      padding: 9px 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .pager-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .badge {
@@ -840,6 +864,33 @@
                 na magazyn, zniknie z aktywnej sprzedaży (jeśli wraca do oferty) i skoryguje finanse oraz odrobienie
                 palety.
               </div>
+
+              <div class="grid-3" style="margin-bottom:10px;">
+                <div>
+                  <label for="soldSearchInput">Szukaj w historii sprzedaży</label>
+                  <input id="soldSearchInput" type="text" placeholder="Nazwa, SKU, kanał lub data..."
+                    oninput="onSoldFilterChange()" />
+                </div>
+                <div>
+                  <label for="soldStatusFilter">Status pozycji</label>
+                  <select id="soldStatusFilter" onchange="onSoldFilterChange()">
+                    <option value="all">Wszystkie sprzedane</option>
+                    <option value="active">Tylko aktywne (niezwrócone)</option>
+                    <option value="returned">Tylko zwrócone</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="soldPageSizeSelect">Pozycji na stronę</label>
+                  <select id="soldPageSizeSelect" onchange="onSoldPageSizeChange()">
+                    <option value="10">10 pozycji</option>
+                    <option value="20">20 pozycji</option>
+                    <option value="50" selected>50 pozycji</option>
+                    <option value="100">100 pozycji</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="soldPagerBar" class="pager-bar"></div>
               <div id="soldHistoryList"></div>
             </div>
           </section>
@@ -1126,6 +1177,8 @@
     let currentPeriod = "day";
     let currentPeriodDate = todayStr();
     let currentPeriodMonth = todayStr().slice(0, 7);
+    let soldCurrentPage = 1;
+    let soldPageSize = 50;
     let currentPhotoData = "";
     let currentPhotoList = [];
     let editPhotoData = "";
@@ -1214,6 +1267,26 @@
 
     let state = emptyData();
 
+    /* ZABEZPIECZENIE JASNEGO KALENDARZYKA + OTWIERANIE PO KLIKNIĘCIU */
+    function enforceCalendarPickerStyle() {
+      document.querySelectorAll('input[type="date"], input[type="month"]').forEach((inp) => {
+        inp.classList.add("rs-date-field");
+        inp.style.colorScheme = "dark";
+        inp.style.backgroundColor = "var(--surface)";
+        inp.style.color = "var(--text)";
+        if (inp.dataset.pickerBound) return;
+        inp.dataset.pickerBound = "1";
+        inp.addEventListener("click", () => {
+          enforceCalendarPickerStyle();
+          if (typeof inp.showPicker === "function") {
+            try {
+              inp.showPicker();
+            } catch (_) {}
+          }
+        });
+      });
+    }
+
     /* INDEXEDDB (PEWNA PAMIĘĆ ZDJĘĆ) */
     function openIdb() {
       return new Promise((resolve, reject) => {
@@ -1256,21 +1329,6 @@
       }
     }
 
-    /* OTWÓRZ KALENDARZ PO KLIKNIĘCIU W POLE DATY */
-    function bindDatePickerOpeners() {
-      document.querySelectorAll('input[type="date"], input[type="month"]').forEach((inp) => {
-        if (inp.dataset.pickerBound) return;
-        inp.dataset.pickerBound = "1";
-        inp.addEventListener("click", () => {
-          if (typeof inp.showPicker === "function") {
-            try {
-              inp.showPicker();
-            } catch (_) {}
-          }
-        });
-      });
-    }
-
     function pickSaleDateFromCalendar(defaultDate) {
       return new Promise((resolve) => {
         const modal = document.getElementById("saleDateModal");
@@ -1282,6 +1340,7 @@
 
         const fallback = /^\d{4}-\d{2}-\d{2}$/.test(defaultDate || "") ? defaultDate : todayStr();
         input.value = fallback;
+        enforceCalendarPickerStyle();
         modal.classList.add("open");
 
         setTimeout(() => {
@@ -1498,9 +1557,7 @@
       if (!storageAvailable) return;
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
-      } catch (e) {
-        // Nie usuwamy zdjęć ze stanu — pełny stan ze zdjęciami jest w IndexedDB i chmurze
-      }
+      } catch (e) {}
     }
 
     function loadState() {
@@ -2041,6 +2098,7 @@
         });
       }
 
+      soldCurrentPage = 1;
       saveState();
       renderAll();
 
@@ -2049,6 +2107,25 @@
       } else {
         showToast("Sprzedano " + qty + " szt. (" + soldDate + ") — zostało: " + prod.stock + " szt.");
       }
+    };
+
+    /* STRONICOWANIE I FILTRY HISTORII SPRZEDAŻY */
+    window.onSoldFilterChange = function () {
+      soldCurrentPage = 1;
+      window.renderWarehouseAndSales();
+    };
+
+    window.onSoldPageSizeChange = function () {
+      const sel = document.getElementById("soldPageSizeSelect");
+      const val = Math.round(parseNum(sel ? sel.value : 50));
+      soldPageSize = [10, 20, 50, 100].includes(val) ? val : 50;
+      soldCurrentPage = 1;
+      window.renderWarehouseAndSales();
+    };
+
+    window.goToSoldPage = function (pageNum) {
+      soldCurrentPage = Math.max(1, Math.round(parseNum(pageNum) || 1));
+      window.renderWarehouseAndSales();
     };
 
     /* ZWROTY */
@@ -2564,6 +2641,7 @@
       const whBox = document.getElementById("warehouseList");
       const salesBox = document.getElementById("activeSalesList");
       const soldHistBox = document.getElementById("soldHistoryList");
+      const soldPagerBox = document.getElementById("soldPagerBar");
 
       const inWarehouse = state.products.filter((pr) => {
         const st = Math.max(0, Math.round(parseNum(pr.stock)));
@@ -2758,10 +2836,61 @@
           .join("");
       }
 
-      if (!state.soldLogs.length) {
-        soldHistBox.innerHTML = '<div class="meta">Brak zarejestrowanych sprzedaży.</div>';
+      const soldSearchEl = document.getElementById("soldSearchInput");
+      const soldStatusEl = document.getElementById("soldStatusFilter");
+      const soldSizeEl = document.getElementById("soldPageSizeSelect");
+      const soldQuery = (soldSearchEl ? soldSearchEl.value : "").toLowerCase().trim();
+      const soldStatus = soldStatusEl ? soldStatusEl.value : "all";
+      if (soldSizeEl) soldSizeEl.value = String(soldPageSize);
+
+      const filteredSold = state.soldLogs.filter((s) => {
+        if (soldStatus === "active" && s.returned) return false;
+        if (soldStatus === "returned" && !s.returned) return false;
+        if (!soldQuery) return true;
+        return (
+          (s.name || "").toLowerCase().includes(soldQuery) ||
+          (s.code || "").toLowerCase().includes(soldQuery) ||
+          (s.brand || "").toLowerCase().includes(soldQuery) ||
+          (s.model || "").toLowerCase().includes(soldQuery) ||
+          (s.soldChannel || "").toLowerCase().includes(soldQuery) ||
+          (s.soldDate || "").toLowerCase().includes(soldQuery)
+        );
+      });
+
+      const totalFiltered = filteredSold.length;
+      const totalPages = Math.max(1, Math.ceil(totalFiltered / soldPageSize));
+      if (soldCurrentPage > totalPages) soldCurrentPage = totalPages;
+      if (soldCurrentPage < 1) soldCurrentPage = 1;
+
+      const startIdx = (soldCurrentPage - 1) * soldPageSize;
+      const pageItems = filteredSold.slice(startIdx, startIdx + soldPageSize);
+
+      if (soldPagerBox) {
+        if (!totalFiltered) {
+          soldPagerBox.innerHTML = '<span class="meta" style="margin:0;">0 pozycji (wszystkich: ' + state.soldLogs.length + ')</span>';
+        } else {
+          const fromNum = startIdx + 1;
+          const toNum = Math.min(totalFiltered, startIdx + pageItems.length);
+          soldPagerBox.innerHTML =
+            '<div class="meta" style="margin:0;">' +
+            "Wyświetlane <strong>" + fromNum + "–" + toNum + "</strong> z <strong>" + totalFiltered + "</strong> " +
+            "(strona <strong>" + soldCurrentPage + "</strong> / <strong>" + totalPages + "</strong>)" +
+            "</div>" +
+            '<div class="pager-controls">' +
+            '<button class="btn btn-ghost btn-sm" ' +
+            (soldCurrentPage <= 1 ? "disabled" : "") +
+            ' onclick="goToSoldPage(' + (soldCurrentPage - 1) + ')" type="button">← Poprzednia</button>' +
+            '<button class="btn btn-ghost btn-sm" ' +
+            (soldCurrentPage >= totalPages ? "disabled" : "") +
+            ' onclick="goToSoldPage(' + (soldCurrentPage + 1) + ')" type="button">Następna →</button>' +
+            "</div>";
+        }
+      }
+
+      if (!pageItems.length) {
+        soldHistBox.innerHTML = '<div class="meta">Brak sprzedaży spełniających kryteria.</div>';
       } else {
-        soldHistBox.innerHTML = state.soldLogs
+        soldHistBox.innerHTML = pageItems
           .map((s) => {
             const profit = parseNum(s.soldPrice) - parseNum(s.cost);
             const brandModel = formatBrandModel(s.brand, s.model);
@@ -3290,7 +3419,7 @@
       renderExpenses();
       renderReports();
       renderProdSlots();
-      bindDatePickerOpeners();
+      enforceCalendarPickerStyle();
       window.updatePalletUnitPreview();
       window.updateProductMarginPreview();
     }
