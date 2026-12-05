@@ -860,9 +860,8 @@
             <div class="card">
               <h2>Historia sprzedanych sztuk</h2>
               <div class="meta" style="margin-bottom:10px;">
-                Kliknij <strong>Przyjmij zwrot</strong> przy danej sprzedaży, jeśli klient odesłał towar — sztuka wróci
-                na magazyn, zniknie z aktywnej sprzedaży (jeśli wraca do oferty) i skoryguje finanse oraz odrobienie
-                palety.
+                Kliknij <strong>Edytuj</strong>, aby poprawić kwotę, kanał lub datę; <strong>Przyjmij zwrot</strong> przy
+                zwrocie od klienta; albo <strong>Usuń</strong>, jeśli pozycja kliknęła się omyłkowo.
               </div>
 
               <div class="grid-3" style="margin-bottom:10px;">
@@ -1068,6 +1067,91 @@
           <button class="btn btn-ghost btn-sm" id="saleDateCancelBtn" type="button">Anuluj</button>
           <button class="btn btn-green btn-sm" id="saleDateConfirmBtn" type="button">Zatwierdź datę</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDYCJI PALETY / DOSTAWY -->
+  <div class="modal-backdrop" id="editPalletModal">
+    <div class="modal-box" style="max-width:540px;">
+      <div class="item-top" style="margin-bottom:10px;">
+        <h2 style="margin:0;">Edycja palety / dostawy</h2>
+        <button class="btn btn-ghost btn-sm" id="closeEditPalletBtn" type="button">Zamknij</button>
+      </div>
+      <input type="hidden" id="editPalId" />
+      <div class="grid-2">
+        <div>
+          <label for="editPalName">Numer / nazwa palety</label>
+          <input id="editPalName" type="text" />
+        </div>
+        <div>
+          <label for="editPalSupplier">Skąd / dostawca / źródło</label>
+          <input id="editPalSupplier" type="text" />
+        </div>
+        <div>
+          <label for="editPalDate">Data przyjęcia</label>
+          <input id="editPalDate" type="date" />
+        </div>
+        <div>
+          <label for="editPalCost">Koszt palety (PLN)</label>
+          <input id="editPalCost" type="text" inputmode="decimal" oninput="updateEditPalletUnitPreview()" />
+        </div>
+        <div>
+          <label for="editPalQty">Liczba produktów (szt.)</label>
+          <input id="editPalQty" type="text" inputmode="numeric" oninput="updateEditPalletUnitPreview()" />
+        </div>
+        <div>
+          <label for="editPalUnitOut">Nowy koszt 1 sztuki</label>
+          <input id="editPalUnitOut" type="text" readonly value="0,00 zł" style="font-weight:700; color:#38bdf8;" />
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <label for="editPalNotes">Co to za paleta / uwagi</label>
+        <textarea id="editPalNotes"></textarea>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-primary" id="saveEditPalletBtn" type="button">Zapisz zmiany palety</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDYCJI WPISU SPRZEDAŻY -->
+  <div class="modal-backdrop" id="editSaleModal">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="item-top" style="margin-bottom:10px;">
+        <h2 style="margin:0;">Edycja sprzedanej sztuki</h2>
+        <button class="btn btn-ghost btn-sm" id="closeEditSaleBtn" type="button">Zamknij</button>
+      </div>
+      <input type="hidden" id="editSaleId" />
+      <div class="meta" id="editSaleProductTitle" style="margin-bottom:10px; font-weight:700; color:var(--text);"></div>
+      <div class="grid-2">
+        <div>
+          <label for="editSalePrice">Cena sprzedaży (PLN)</label>
+          <input id="editSalePrice" type="text" inputmode="decimal" />
+        </div>
+        <div>
+          <label for="editSaleChannel">Kanał sprzedaży</label>
+          <select id="editSaleChannel">
+            <option value="Shopify">Shopify</option>
+            <option value="Allegro">Allegro</option>
+            <option value="OLX">OLX</option>
+            <option value="Vinted">Vinted</option>
+            <option value="Facebook">Facebook</option>
+            <option value="Targ">Targ</option>
+            <option value="Selmo">Selmo</option>
+          </select>
+        </div>
+        <div>
+          <label for="editSaleDate">Data sprzedaży</label>
+          <input id="editSaleDate" type="date" />
+        </div>
+        <div>
+          <label for="editSaleCost">Koszt zakupu tej szt. (PLN)</label>
+          <input id="editSaleCost" type="text" inputmode="decimal" />
+        </div>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-green" id="saveEditSaleBtn" type="button">Zapisz zmiany sprzedaży</button>
       </div>
     </div>
   </div>
@@ -1676,6 +1760,59 @@
       showToast("Zapisano: " + name + " (" + fmtPLN(unitCost) + "/szt.)");
     });
 
+    window.updateEditPalletUnitPreview = function () {
+      const cost = parseNum(document.getElementById("editPalCost")?.value);
+      const qty = Math.round(parseNum(document.getElementById("editPalQty")?.value));
+      const unit = qty > 0 ? cost / qty : 0;
+      const out = document.getElementById("editPalUnitOut");
+      if (out) out.value = fmtPLN(unit);
+    };
+
+    window.openEditPalletModal = function (palId) {
+      const pal = state.pallets.find((p) => p.id === palId);
+      if (!pal) return;
+      document.getElementById("editPalId").value = pal.id;
+      document.getElementById("editPalName").value = pal.name || "";
+      document.getElementById("editPalSupplier").value = pal.supplier || "";
+      document.getElementById("editPalDate").value = pal.date || todayStr();
+      document.getElementById("editPalCost").value = parseNum(pal.cost);
+      document.getElementById("editPalQty").value = Math.round(parseNum(pal.qty));
+      document.getElementById("editPalNotes").value = pal.notes || "";
+      window.updateEditPalletUnitPreview();
+      enforceCalendarPickerStyle();
+      document.getElementById("editPalletModal").classList.add("open");
+    };
+
+    document.getElementById("closeEditPalletBtn")?.addEventListener("click", () => {
+      document.getElementById("editPalletModal").classList.remove("open");
+    });
+
+    document.getElementById("saveEditPalletBtn")?.addEventListener("click", () => {
+      const id = document.getElementById("editPalId").value;
+      const pal = state.pallets.find((p) => p.id === id);
+      if (!pal) return;
+
+      const cost = parseNum(document.getElementById("editPalCost").value);
+      const qty = Math.round(parseNum(document.getElementById("editPalQty").value));
+      if (cost <= 0 || qty <= 0) {
+        showToast("Koszt palety i liczba sztuk muszą być większe od 0!");
+        return;
+      }
+
+      pal.name = document.getElementById("editPalName").value.trim() || pal.name;
+      pal.supplier = document.getElementById("editPalSupplier").value.trim();
+      pal.date = document.getElementById("editPalDate").value || pal.date || todayStr();
+      pal.cost = cost;
+      pal.qty = qty;
+      pal.unitCost = cost / qty;
+      pal.notes = document.getElementById("editPalNotes").value.trim();
+
+      saveState();
+      document.getElementById("editPalletModal").classList.remove("open");
+      renderAll();
+      showToast("Zapisano zmiany palety: " + pal.name);
+    });
+
     window.syncProductCostFromSelectedPallet = function () {
       const palId = document.getElementById("prodPallet").value;
       const pal = state.pallets.find((p) => p.id === palId);
@@ -2102,6 +2239,81 @@
       } else {
         showToast("Sprzedano " + qty + " szt. (" + soldDate + ") — zostało: " + prod.stock + " szt.");
       }
+    };
+
+    window.openEditSaleModal = function (saleId) {
+      const s = state.soldLogs.find((x) => x.id === saleId);
+      if (!s) return;
+      document.getElementById("editSaleId").value = s.id;
+      document.getElementById("editSaleProductTitle").textContent =
+        s.name + (s.code ? " (" + s.code + ")" : "");
+      document.getElementById("editSalePrice").value = parseNum(s.soldPrice).toFixed(2);
+      document.getElementById("editSaleCost").value = parseNum(s.cost).toFixed(2);
+      document.getElementById("editSaleDate").value = s.soldDate || todayStr();
+
+      const chSel = document.getElementById("editSaleChannel");
+      const currentCh = s.soldChannel || "Targ";
+      if (!Array.from(chSel.options).some((o) => o.value === currentCh)) {
+        const opt = document.createElement("option");
+        opt.value = currentCh;
+        opt.textContent = currentCh;
+        chSel.appendChild(opt);
+      }
+      chSel.value = currentCh;
+
+      enforceCalendarPickerStyle();
+      document.getElementById("editSaleModal").classList.add("open");
+    };
+
+    document.getElementById("closeEditSaleBtn")?.addEventListener("click", () => {
+      document.getElementById("editSaleModal").classList.remove("open");
+    });
+
+    document.getElementById("saveEditSaleBtn")?.addEventListener("click", () => {
+      const id = document.getElementById("editSaleId").value;
+      const s = state.soldLogs.find((x) => x.id === id);
+      if (!s) return;
+
+      s.soldPrice = parseNum(document.getElementById("editSalePrice").value);
+      s.cost = parseNum(document.getElementById("editSaleCost").value);
+      s.soldChannel = document.getElementById("editSaleChannel").value || "Targ";
+      s.soldDate = document.getElementById("editSaleDate").value || s.soldDate || todayStr();
+
+      saveState();
+      document.getElementById("editSaleModal").classList.remove("open");
+      renderAll();
+      showToast("Zaktualizowano wpis sprzedaży");
+    });
+
+    window.deleteSoldLog = function (saleId) {
+      const s = state.soldLogs.find((x) => x.id === saleId);
+      if (!s) return;
+
+      const confirmDel = confirm(
+        'Usunąć wpis sprzedaży: "' + s.name + '" (' + fmtPLN(s.soldPrice) + ")?"
+      );
+      if (!confirmDel) return;
+
+      let restored = false;
+      if (!s.returned && s.productId) {
+        const prod = state.products.find((p) => p.id === s.productId);
+        if (prod && confirm('Przywrócić też +1 szt. "' + s.name + '" z powrotem na stan magazynowy?')) {
+          prod.stock = Math.max(0, Math.round(parseNum(prod.stock))) + 1;
+          if (Array.isArray(prod.channels) && prod.channels.length > 0) {
+            prod.listed = true;
+          }
+          restored = true;
+        }
+      }
+
+      state.soldLogs = state.soldLogs.filter((x) => x.id !== saleId);
+      saveState();
+      renderAll();
+      showToast(
+        restored
+          ? "Usunięto wpis sprzedaży i przywrócono +1 szt. na magazyn"
+          : "Usunięto błędny wpis sprzedaży"
+      );
     };
 
     window.onSoldFilterChange = function () {
@@ -2591,9 +2803,14 @@
             "</strong></div>" +
             (p.notes ? '<div class="meta">Info / jak przyszła: ' + escapeHtml(p.notes) + "</div>" : "") +
             "</div>" +
+            '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+            '<button class="btn btn-primary btn-sm" onclick="openEditPalletModal(\'' +
+            p.id +
+            '\')" type="button">Edytuj</button>' +
             '<button class="btn btn-red btn-sm" onclick="deletePallet(\'' +
             p.id +
             '\')" type="button">Usuń</button>' +
+            "</div>" +
             "</div>" +
             '<div class="meta" style="margin-top:8px;">' +
             "Włożone: <strong>" +
@@ -2916,11 +3133,19 @@
               (s.returned ? " | Data zwrotu: " + escapeHtml(s.returnDate || "-") : "") +
               "</div>" +
               "</div>" +
+              '<div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">' +
+              '<button class="btn btn-primary btn-sm" onclick="openEditSaleModal(\'' +
+              s.id +
+              '\')" type="button">Edytuj</button>' +
               (!s.returned
                 ? '<button class="btn btn-amber btn-sm" onclick="prepareReturnForSale(\'' +
                   s.id +
                   '\')" type="button">Przyjmij zwrot</button>'
                 : "") +
+              '<button class="btn btn-red btn-sm" onclick="deleteSoldLog(\'' +
+              s.id +
+              '\')" type="button">Usuń</button>' +
+              "</div>" +
               "</div>" +
               "</div>"
             );
