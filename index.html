@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_code = r"""<!DOCTYPE html>
 <html lang="pl">
 
 <head>
@@ -680,11 +680,11 @@
               <div class="grid-2">
                 <div>
                   <label for="palName">Numer / nazwa palety</label>
-                  <input id="palName" type="text" placeholder="np. Paleta #1" />
+                  <input id="palName" type="text" placeholder="np. Paleta #1 lub Tartak 1" />
                 </div>
                 <div>
                   <label for="palSupplier">Skąd / dostawca / źródło</label>
-                  <input id="palSupplier" type="text" placeholder="np. Hurtownia Zwrotów / Niemcy" />
+                  <input id="palSupplier" type="text" placeholder="np. Hurtownia Zwrotów / PHU..." />
                 </div>
                 <div>
                   <label for="palDate">Data przyjęcia (kliknij aby wybrać)</label>
@@ -730,7 +730,7 @@
               <h2>Dodaj produkt do magazynu</h2>
               <div class="grid-3">
                 <div>
-                  <label for="prodPallet">Paleta (auto-przelicznik kosztu)</label>
+                  <label for="prodPallet">Paleta / dostawa (auto-przelicznik kosztu)</label>
                   <select id="prodPallet" onchange="syncProductCostFromSelectedPallet()"></select>
                 </div>
                 <div>
@@ -839,8 +839,35 @@
 
             <div class="card">
               <h2>Magazyn — produkty na stanie</h2>
-              <input id="searchProd" type="text" placeholder="Szukaj po nazwie, SKU, marce, modelu lub opisie..."
-                style="margin-bottom:10px;" oninput="renderWarehouseAndSales()" />
+              <div class="grid-2" style="margin-bottom:10px;">
+                <div>
+                  <label for="searchProd">Szukaj w magazynie (nazwa, SKU, dostawa)</label>
+                  <input id="searchProd" type="text" placeholder="Szukaj po nazwie, SKU, marce, modelu, opisie lub dostawie..."
+                    oninput="onWhFilterChange()" />
+                </div>
+                <div>
+                  <label for="whPalletFilter">Filtruj po dostawie / palecie</label>
+                  <select id="whPalletFilter" onchange="onWhFilterChange()">
+                    <option value="all">Wszystkie dostawy</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-bottom:10px;">
+                <div>
+                  <label for="whPageSizeSelect">Pozycji na stronę</label>
+                  <select id="whPageSizeSelect" onchange="onWhPageSizeChange()">
+                    <option value="10">10 pozycji</option>
+                    <option value="20" selected>20 pozycji</option>
+                    <option value="50">50 pozycji</option>
+                    <option value="100">100 pozycji</option>
+                  </select>
+                </div>
+                <div style="display:flex; align-items:flex-end;">
+                  <div id="whPagerBar" class="pager-bar" style="width:100%; margin:0;"></div>
+                </div>
+              </div>
+
               <div id="warehouseSummary" style="margin-bottom:10px;"></div>
               <div id="warehouseList"></div>
             </div>
@@ -858,17 +885,24 @@
             </div>
 
             <div class="card">
-              <h2>Historia sprzedanych sztuk</h2>
+              <h2>Historia sprzedaży</h2>
               <div class="meta" style="margin-bottom:10px;">
-                Kliknij <strong>Edytuj</strong>, aby poprawić kwotę, kanał lub datę; <strong>Przyjmij zwrot</strong> przy
+                Sprzedaż np. 20 paczek na live zapisuje się jako jeden wpis z liczbą sztuk (20 szt.) i łączną kwotą.
+                Kliknij <strong>Edytuj</strong>, aby poprawić liczbę sztuk, kwotę, kanał lub datę; <strong>Przyjmij zwrot</strong> przy
                 zwrocie od klienta; albo <strong>Usuń</strong>, jeśli pozycja kliknęła się omyłkowo.
               </div>
 
-              <div class="grid-3" style="margin-bottom:10px;">
+              <div class="grid-2" style="margin-bottom:10px;">
                 <div>
-                  <label for="soldSearchInput">Szukaj w historii sprzedaży</label>
-                  <input id="soldSearchInput" type="text" placeholder="Nazwa, SKU, kanał lub data..."
+                  <label for="soldSearchInput">Szukaj w historii (nazwa, SKU, kanał, dostawa)</label>
+                  <input id="soldSearchInput" type="text" placeholder="Nazwa, SKU, kanał, data lub dostawa..."
                     oninput="onSoldFilterChange()" />
+                </div>
+                <div>
+                  <label for="soldPalletFilter">Dostawa / paleta</label>
+                  <select id="soldPalletFilter" onchange="onSoldFilterChange()">
+                    <option value="all">Wszystkie dostawy</option>
+                  </select>
                 </div>
                 <div>
                   <label for="soldStatusFilter">Status pozycji</label>
@@ -889,6 +923,7 @@
                 </div>
               </div>
 
+              <div id="soldFilteredSummary" style="margin-bottom:8px;"></div>
               <div id="soldPagerBar" class="pager-bar"></div>
               <div id="soldHistoryList"></div>
             </div>
@@ -900,8 +935,13 @@
               <h2>Przyjmij zwrot ze sprzedaży</h2>
               <div class="grid-2">
                 <div>
-                  <label for="retSaleSelect">Wybierz sprzedaną sztukę</label>
+                  <label for="retSaleSelect">Wybierz pozycję ze sprzedaży</label>
                   <select id="retSaleSelect" onchange="syncReturnAmountFromSale()"></select>
+                </div>
+                <div>
+                  <label for="retQty">Zwracana liczba sztuk</label>
+                  <input id="retQty" type="text" inputmode="numeric" value="1"
+                    oninput="syncReturnAmountFromSale(true)" />
                 </div>
                 <div>
                   <label for="retAmount">Kwota zwrócona klientowi (PLN)</label>
@@ -926,7 +966,7 @@
               </div>
               <label class="chk" style="margin-top:10px;">
                 <input id="retRestockChk" type="checkbox" checked />
-                Dodaj +1 szt. z powrotem na magazyn i uaktualnij sprzedaż oraz finanse
+                Dodaj zwrócone sztuki z powrotem na magazyn i uaktualnij sprzedaż oraz finanse
               </label>
               <button class="btn btn-amber" id="addReturnBtn" type="button">Zarejestruj zwrot</button>
             </div>
@@ -1119,14 +1159,18 @@
   <div class="modal-backdrop" id="editSaleModal">
     <div class="modal-box" style="max-width:460px;">
       <div class="item-top" style="margin-bottom:10px;">
-        <h2 style="margin:0;">Edycja sprzedanej sztuki</h2>
+        <h2 style="margin:0;">Edycja wpisu sprzedaży</h2>
         <button class="btn btn-ghost btn-sm" id="closeEditSaleBtn" type="button">Zamknij</button>
       </div>
       <input type="hidden" id="editSaleId" />
       <div class="meta" id="editSaleProductTitle" style="margin-bottom:10px; font-weight:700; color:var(--text);"></div>
       <div class="grid-2">
         <div>
-          <label for="editSalePrice">Cena sprzedaży (PLN)</label>
+          <label for="editSaleQty">Liczba sztuk</label>
+          <input id="editSaleQty" type="text" inputmode="numeric" />
+        </div>
+        <div>
+          <label for="editSalePrice">Łączna kwota sprzedaży (PLN)</label>
           <input id="editSalePrice" type="text" inputmode="decimal" />
         </div>
         <div>
@@ -1139,6 +1183,7 @@
             <option value="Facebook">Facebook</option>
             <option value="Targ">Targ</option>
             <option value="Selmo">Selmo</option>
+            <option value="TikTok">TikTok</option>
           </select>
         </div>
         <div>
@@ -1146,7 +1191,7 @@
           <input id="editSaleDate" type="date" />
         </div>
         <div>
-          <label for="editSaleCost">Koszt zakupu tej szt. (PLN)</label>
+          <label for="editSaleCost">Koszt zakupu 1 szt. (PLN)</label>
           <input id="editSaleCost" type="text" inputmode="decimal" />
         </div>
       </div>
@@ -1198,7 +1243,7 @@
           <input id="editPrice" type="text" inputmode="decimal" />
         </div>
         <div>
-          <label for="editPallet">Paleta</label>
+          <label for="editPallet">Paleta / dostawa</label>
           <select id="editPallet"></select>
         </div>
       </div>
@@ -1247,7 +1292,7 @@
     const STORAGE_KEY = "restart_system_v2_data";
     const IDB_NAME = "restart_system_db";
     const IDB_STORE = "app_state";
-    const CHANNELS = ["Shopify", "Allegro", "OLX", "Vinted", "Facebook", "Targ", "Selmo"];
+    const CHANNELS = ["Shopify", "Allegro", "OLX", "Vinted", "Facebook", "Targ", "Selmo", "TikTok"];
 
     const todayStr = () => {
       const now = new Date();
@@ -1263,6 +1308,8 @@
     let currentPeriod = "day";
     let currentPeriodDate = todayStr();
     let currentPeriodMonth = todayStr().slice(0, 7);
+    let whCurrentPage = 1;
+    let whPageSize = 20;
     let soldCurrentPage = 1;
     let soldPageSize = 50;
     let currentPhotoData = "";
@@ -1324,6 +1371,50 @@
       updatedAt: 0
     });
 
+    function getSaleQty(s) {
+      return Math.max(1, Math.round(parseNum(s && s.qty !== undefined ? s.qty : 1)) || 1);
+    }
+
+    function getSaleTotalPrice(s) {
+      if (!s) return 0;
+      if (s.totalSoldPrice !== undefined && s.totalSoldPrice !== null && s.totalSoldPrice !== "") {
+        return parseNum(s.totalSoldPrice);
+      }
+      const q = getSaleQty(s);
+      const unitOrStored = parseNum(s.soldPrice);
+      if (s._isBatchTotal) return unitOrStored;
+      return unitOrStored * q;
+    }
+
+    function getSaleUnitPrice(s) {
+      const q = getSaleQty(s);
+      return q > 0 ? getSaleTotalPrice(s) / q : 0;
+    }
+
+    function getSaleTotalCost(s) {
+      if (!s) return 0;
+      const q = getSaleQty(s);
+      return parseNum(s.cost) * q;
+    }
+
+    function normalizeSoldLogs(logs) {
+      if (!Array.isArray(logs)) return [];
+      return logs.map((s) => {
+        const qty = Math.max(1, Math.round(parseNum(s.qty !== undefined ? s.qty : 1)) || 1);
+        const totalSoldPrice =
+          s.totalSoldPrice !== undefined && s.totalSoldPrice !== null && s.totalSoldPrice !== ""
+            ? parseNum(s.totalSoldPrice)
+            : parseNum(s.soldPrice) * qty;
+        const unitPrice = qty > 0 ? totalSoldPrice / qty : totalSoldPrice;
+        return {
+          ...s,
+          qty,
+          totalSoldPrice,
+          soldPrice: unitPrice
+        };
+      });
+    }
+
     function normalizeProductsPhotos(products) {
       if (!Array.isArray(products)) return [];
       return products.map((p) => {
@@ -1344,7 +1435,7 @@
       return {
         pallets: Array.isArray(d.pallets) ? d.pallets : [],
         products: normalizeProductsPhotos(d.products),
-        soldLogs: Array.isArray(d.soldLogs) ? d.soldLogs : [],
+        soldLogs: normalizeSoldLogs(d.soldLogs),
         returns: Array.isArray(d.returns) ? d.returns : [],
         expenses: Array.isArray(d.expenses) ? d.expenses : [],
         updatedAt: parseNum(d.updatedAt) || 0
@@ -1352,6 +1443,37 @@
     }
 
     let state = emptyData();
+
+    function getPalletById(palletId) {
+      if (!palletId) return null;
+      return state.pallets.find((p) => p.id === palletId) || null;
+    }
+
+    function getPalletLabelById(palletId) {
+      const pal = getPalletById(palletId);
+      if (!pal) return "";
+      return [pal.name, pal.supplier].filter(Boolean).join(" • ");
+    }
+
+    function populatePalletFilterSelect(selectEl) {
+      if (!selectEl) return;
+      const prev = selectEl.value || "all";
+      const optionsHtml =
+        '<option value="all">Wszystkie dostawy</option>' +
+        '<option value="__none__">Bez przypisanej dostawy</option>' +
+        state.pallets
+          .map((p) => {
+            const label = [p.name, p.supplier].filter(Boolean).join(" • ");
+            return '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(label) + "</option>";
+          })
+          .join("");
+      selectEl.innerHTML = optionsHtml;
+      if (Array.from(selectEl.options).some((opt) => opt.value === prev)) {
+        selectEl.value = prev;
+      } else {
+        selectEl.value = "all";
+      }
+    }
 
     function enforceCalendarPickerStyle() {
       document.querySelectorAll('input[type="date"], input[type="month"]').forEach((inp) => {
@@ -2173,7 +2295,7 @@
       }
 
       const qtyEntered = prompt(
-        "Ile sztuk sprzedajesz? (" + prod.name + ", dostępne: " + avail + " szt.)",
+        "Ile sztuk sprzedajesz? (" + prod.name + ", dostępne: " + avail + " szt.)\nNp. 20 przy sprzedaży paczek na live — zapisze się jako 1 wpis na 20 szt.",
         "1"
       );
       if (qtyEntered === null) return;
@@ -2198,8 +2320,8 @@
       const unitSoldPrice = qty > 0 ? totalSold / qty : totalSold;
 
       const channelChoice = prompt(
-        "Gdzie sprzedano? Wpisz:\nShopify, Allegro, OLX, Vinted, Facebook, Targ lub Selmo",
-        prod.channels && prod.channels[0] ? prod.channels[0] : "Targ"
+        "Gdzie sprzedano? Wpisz:\nShopify, Allegro, OLX, Vinted, Facebook, Targ, Selmo lub TikTok",
+        prod.channels && prod.channels[0] ? prod.channels[0] : "TikTok"
       );
       if (channelChoice === null) return;
       const soldChannel = channelChoice.trim() || "Targ";
@@ -2213,41 +2335,45 @@
         prod.listed = false;
       }
 
-      for (let i = 0; i < qty; i++) {
-        state.soldLogs.unshift({
-          id: uid(),
-          productId: prod.id,
-          palletId: prod.palletId || "",
-          name: prod.name,
-          code: prod.code || "",
-          brand: prod.brand || "",
-          model: prod.model || "",
-          cost: parseNum(prod.cost),
-          soldPrice: unitSoldPrice,
-          soldChannel,
-          soldDate,
-          returned: false
-        });
-      }
+      state.soldLogs.unshift({
+        id: uid(),
+        productId: prod.id,
+        palletId: prod.palletId || "",
+        name: prod.name,
+        code: prod.code || "",
+        brand: prod.brand || "",
+        model: prod.model || "",
+        qty,
+        cost: parseNum(prod.cost),
+        soldPrice: unitSoldPrice,
+        totalSoldPrice: totalSold,
+        soldChannel,
+        soldDate,
+        returned: false
+      });
 
       soldCurrentPage = 1;
       saveState();
       renderAll();
 
       if (prod.stock === 0) {
-        showToast("Sprzedano ostatnie sztuki (" + soldDate + ") — zdjęto ze sprzedaży");
+        showToast("Sprzedano " + qty + " szt. (ostatnie na stanie, " + soldDate + ")");
       } else {
-        showToast("Sprzedano " + qty + " szt. (" + soldDate + ") — zostało: " + prod.stock + " szt.");
+        showToast("Zapisano sprzedaż: " + qty + " szt. (" + soldDate + ") — zostało: " + prod.stock + " szt.");
       }
     };
 
     window.openEditSaleModal = function (saleId) {
       const s = state.soldLogs.find((x) => x.id === saleId);
       if (!s) return;
+      const qty = getSaleQty(s);
+      const totalPrice = getSaleTotalPrice(s);
+
       document.getElementById("editSaleId").value = s.id;
       document.getElementById("editSaleProductTitle").textContent =
-        s.name + (s.code ? " (" + s.code + ")" : "");
-      document.getElementById("editSalePrice").value = parseNum(s.soldPrice).toFixed(2);
+        s.name + (s.code ? " (" + s.code + ")" : "") + " • " + qty + " szt.";
+      document.getElementById("editSaleQty").value = qty;
+      document.getElementById("editSalePrice").value = totalPrice.toFixed(2);
       document.getElementById("editSaleCost").value = parseNum(s.cost).toFixed(2);
       document.getElementById("editSaleDate").value = s.soldDate || todayStr();
 
@@ -2274,7 +2400,11 @@
       const s = state.soldLogs.find((x) => x.id === id);
       if (!s) return;
 
-      s.soldPrice = parseNum(document.getElementById("editSalePrice").value);
+      const newQty = Math.max(1, Math.round(parseNum(document.getElementById("editSaleQty").value) || 1));
+      const newTotalPrice = parseNum(document.getElementById("editSalePrice").value);
+      s.qty = newQty;
+      s.totalSoldPrice = newTotalPrice;
+      s.soldPrice = newQty > 0 ? newTotalPrice / newQty : newTotalPrice;
       s.cost = parseNum(document.getElementById("editSaleCost").value);
       s.soldChannel = document.getElementById("editSaleChannel").value || "Targ";
       s.soldDate = document.getElementById("editSaleDate").value || s.soldDate || todayStr();
@@ -2282,23 +2412,25 @@
       saveState();
       document.getElementById("editSaleModal").classList.remove("open");
       renderAll();
-      showToast("Zaktualizowano wpis sprzedaży");
+      showToast("Zaktualizowano wpis sprzedaży (" + newQty + " szt.)");
     });
 
     window.deleteSoldLog = function (saleId) {
       const s = state.soldLogs.find((x) => x.id === saleId);
       if (!s) return;
+      const qty = getSaleQty(s);
+      const totalPrice = getSaleTotalPrice(s);
 
       const confirmDel = confirm(
-        'Usunąć wpis sprzedaży: "' + s.name + '" (' + fmtPLN(s.soldPrice) + ")?"
+        'Usunąć wpis sprzedaży: "' + s.name + '" (' + qty + " szt., " + fmtPLN(totalPrice) + ")?"
       );
       if (!confirmDel) return;
 
       let restored = false;
       if (!s.returned && s.productId) {
         const prod = state.products.find((p) => p.id === s.productId);
-        if (prod && confirm('Przywrócić też +1 szt. "' + s.name + '" z powrotem na stan magazynowy?')) {
-          prod.stock = Math.max(0, Math.round(parseNum(prod.stock))) + 1;
+        if (prod && confirm('Przywrócić też +' + qty + ' szt. "' + s.name + '" z powrotem na stan magazynowy?')) {
+          prod.stock = Math.max(0, Math.round(parseNum(prod.stock))) + qty;
           if (Array.isArray(prod.channels) && prod.channels.length > 0) {
             prod.listed = true;
           }
@@ -2311,9 +2443,27 @@
       renderAll();
       showToast(
         restored
-          ? "Usunięto wpis sprzedaży i przywrócono +1 szt. na magazyn"
+          ? "Usunięto wpis sprzedaży i przywrócono +" + qty + " szt. na magazyn"
           : "Usunięto błędny wpis sprzedaży"
       );
+    };
+
+    window.onWhFilterChange = function () {
+      whCurrentPage = 1;
+      window.renderWarehouseAndSales();
+    };
+
+    window.onWhPageSizeChange = function () {
+      const sel = document.getElementById("whPageSizeSelect");
+      const val = Math.round(parseNum(sel ? sel.value : 20));
+      whPageSize = [10, 20, 50, 100].includes(val) ? val : 20;
+      whCurrentPage = 1;
+      window.renderWarehouseAndSales();
+    };
+
+    window.goToWhPage = function (pageNum) {
+      whCurrentPage = Math.max(1, Math.round(parseNum(pageNum) || 1));
+      window.renderWarehouseAndSales();
     };
 
     window.onSoldFilterChange = function () {
@@ -2337,18 +2487,31 @@
     window.prepareReturnForSale = function (saleId) {
       switchTab("tab-zwroty");
       const sel = document.getElementById("retSaleSelect");
+      const qtyInp = document.getElementById("retQty");
       if (sel) {
         sel.value = saleId;
-        window.syncReturnAmountFromSale();
       }
+      if (qtyInp) {
+        qtyInp.value = "1";
+      }
+      window.syncReturnAmountFromSale(true);
     };
 
-    window.syncReturnAmountFromSale = function () {
+    window.syncReturnAmountFromSale = function (resetQtyIfNeeded = false) {
       const saleId = document.getElementById("retSaleSelect").value;
       const sale = state.soldLogs.find((s) => s.id === saleId);
-      if (sale) {
-        document.getElementById("retAmount").value = parseNum(sale.soldPrice).toFixed(2);
-      }
+      const qtyInp = document.getElementById("retQty");
+      const amtInp = document.getElementById("retAmount");
+      if (!sale || !amtInp) return;
+
+      const maxQty = getSaleQty(sale);
+      let reqQty = qtyInp ? Math.round(parseNum(qtyInp.value) || 1) : 1;
+      if (resetQtyIfNeeded || reqQty < 1) reqQty = 1;
+      if (reqQty > maxQty) reqQty = maxQty;
+      if (qtyInp) qtyInp.value = reqQty;
+
+      const unitPrice = getSaleUnitPrice(sale);
+      amtInp.value = (unitPrice * reqQty).toFixed(2);
     };
 
     document.getElementById("addReturnBtn").addEventListener("click", () => {
@@ -2363,15 +2526,33 @@
         return;
       }
 
+      const saleQty = getSaleQty(sale);
+      const retQty = Math.max(1, Math.round(parseNum(document.getElementById("retQty").value) || 1));
+      if (retQty > saleQty) {
+        showToast("Zwracana ilość (" + retQty + " szt.) przekracza ilość w tym wpisie (" + saleQty + " szt.)!");
+        return;
+      }
+
       const refundAmount = parseNum(document.getElementById("retAmount").value);
       const retDate = document.getElementById("retDate").value || todayStr();
       const condition = document.getElementById("retCondition").value;
       const reason = document.getElementById("retReason").value.trim();
       const restock = document.getElementById("retRestockChk").checked;
 
-      sale.returned = true;
-      sale.refundAmount = refundAmount;
-      sale.returnDate = retDate;
+      const unitPrice = getSaleUnitPrice(sale);
+      const currentTotal = getSaleTotalPrice(sale);
+
+      if (retQty < saleQty) {
+        const remainingQty = saleQty - retQty;
+        const remainingTotal = Math.max(0, currentTotal - refundAmount);
+        sale.qty = remainingQty;
+        sale.totalSoldPrice = remainingTotal;
+        sale.soldPrice = remainingQty > 0 ? remainingTotal / remainingQty : unitPrice;
+      } else {
+        sale.returned = true;
+        sale.refundAmount = refundAmount;
+        sale.returnDate = retDate;
+      }
 
       let prod = state.products.find((p) => p.id === sale.productId);
       if (!prod && restock) {
@@ -2384,8 +2565,8 @@
           model: sale.model || "",
           stock: 0,
           cost: parseNum(sale.cost),
-          marketPrice: parseNum(sale.soldPrice),
-          price: parseNum(sale.soldPrice),
+          marketPrice: unitPrice,
+          price: unitPrice,
           desc: "Przywrócone ze zwrotu",
           photo: "",
           images: [],
@@ -2396,7 +2577,7 @@
       }
 
       if (prod && restock) {
-        prod.stock = Math.max(0, Math.round(parseNum(prod.stock))) + 1;
+        prod.stock = Math.max(0, Math.round(parseNum(prod.stock))) + retQty;
         if (Array.isArray(prod.channels) && prod.channels.length > 0) {
           prod.listed = true;
         }
@@ -2411,35 +2592,49 @@
         code: sale.code || "",
         brand: sale.brand || "",
         model: sale.model || "",
-        originalPrice: parseNum(sale.soldPrice),
+        qty: retQty,
+        originalPrice: unitPrice * retQty,
         refundAmount,
         cost: parseNum(sale.cost),
         soldChannel: sale.soldChannel || "-",
         retDate,
         condition,
         reason,
-        restocked: restock
+        restocked: restock,
+        partialSplit: retQty < saleQty
       });
 
       saveState();
       document.getElementById("retReason").value = "";
+      document.getElementById("retQty").value = "1";
       renderAll();
-      showToast("Zwrot zarejestrowany" + (restock ? " — +1 szt. wróciła na magazyn" : ""));
+      showToast("Zwrot (" + retQty + " szt.) zarejestrowany" + (restock ? " — +" + retQty + " szt. wróciło na magazyn" : ""));
     });
 
     window.deleteReturn = function (retId) {
       const ret = state.returns.find((r) => r.id === retId);
-      if (ret && ret.saleId) {
-        const sale = state.soldLogs.find((s) => s.id === ret.saleId);
+      if (ret) {
+        const retQty = getSaleQty(ret);
+        const sale = ret.saleId ? state.soldLogs.find((s) => s.id === ret.saleId) : null;
         if (sale) {
-          sale.returned = false;
-          delete sale.refundAmount;
-          delete sale.returnDate;
+          if (ret.partialSplit) {
+            const prevQty = getSaleQty(sale);
+            const prevTotal = getSaleTotalPrice(sale);
+            const restoredQty = prevQty + retQty;
+            const restoredTotal = prevTotal + parseNum(ret.refundAmount);
+            sale.qty = restoredQty;
+            sale.totalSoldPrice = restoredTotal;
+            sale.soldPrice = restoredQty > 0 ? restoredTotal / restoredQty : parseNum(sale.soldPrice);
+          } else {
+            sale.returned = false;
+            delete sale.refundAmount;
+            delete sale.returnDate;
+          }
         }
         if (ret.restocked && ret.productId) {
           const prod = state.products.find((p) => p.id === ret.productId);
-          if (prod && Math.round(parseNum(prod.stock)) > 0) {
-            prod.stock = Math.round(parseNum(prod.stock)) - 1;
+          if (prod && Math.round(parseNum(prod.stock)) >= retQty) {
+            prod.stock = Math.round(parseNum(prod.stock)) - retQty;
             if (prod.stock === 0) prod.listed = false;
           }
         }
@@ -2663,7 +2858,7 @@
       const curRet = retSelect.value;
 
       const palOptions =
-        '<option value="">-- Bez palety --</option>' +
+        '<option value="">-- Bez palety / dostawy --</option>' +
         state.pallets
           .map(
             (p) =>
@@ -2671,9 +2866,10 @@
               escapeHtml(p.id) +
               '">' +
               escapeHtml(p.name) +
-              " (" +
+              (p.supplier ? " (" + escapeHtml(p.supplier) + ")" : "") +
+              " — " +
               fmtPLN(getPalletUnitCost(p, false)) +
-              "/szt.)</option>"
+              "/szt.</option>"
           )
           .join("");
 
@@ -2696,8 +2892,10 @@
               escapeHtml(s.id) +
               '">' +
               escapeHtml(s.name) +
-              " • " +
-              fmtPLN(s.soldPrice) +
+              " (" +
+              getSaleQty(s) +
+              " szt.) • " +
+              fmtPLN(getSaleTotalPrice(s)) +
               " • " +
               escapeHtml(s.soldChannel || "-") +
               " (" +
@@ -2753,8 +2951,8 @@
           );
 
           const soldLogsForPal = state.soldLogs.filter((s) => s.palletId === p.id && !s.returned);
-          const soldQty = soldLogsForPal.length;
-          const soldRevenue = soldLogsForPal.reduce((sum, s) => sum + parseNum(s.soldPrice), 0);
+          const soldQty = soldLogsForPal.reduce((sum, s) => sum + getSaleQty(s), 0);
+          const soldRevenue = soldLogsForPal.reduce((sum, s) => sum + getSaleTotalPrice(s), 0);
 
           const diff = soldRevenue - totalInvested;
           const pct = totalInvested > 0 ? Math.max(0, Math.min(100, (soldRevenue / totalInvested) * 100)) : 0;
@@ -2776,7 +2974,7 @@
             qty +
             " szt. (na stanie: " +
             inStockQty +
-            " szt., aktywna sprzedaż: " +
+            " szt., sprzedane: " +
             soldQty +
             " szt.)</div>" +
             '<div style="margin-top:8px;">' +
@@ -2845,22 +3043,38 @@
     }
 
     window.renderWarehouseAndSales = function () {
+      const whPalletEl = document.getElementById("whPalletFilter");
+      const whSizeEl = document.getElementById("whPageSizeSelect");
+      const whPagerBox = document.getElementById("whPagerBar");
+      const soldPalletEl = document.getElementById("soldPalletFilter");
+
+      populatePalletFilterSelect(whPalletEl);
+      populatePalletFilterSelect(soldPalletEl);
+
       const q = (document.getElementById("searchProd").value || "").toLowerCase().trim();
+      const whPalletVal = whPalletEl ? whPalletEl.value : "all";
+      if (whSizeEl) whSizeEl.value = String(whPageSize);
+
       const whBox = document.getElementById("warehouseList");
       const salesBox = document.getElementById("activeSalesList");
       const soldHistBox = document.getElementById("soldHistoryList");
       const soldPagerBox = document.getElementById("soldPagerBar");
+      const soldSummaryBox = document.getElementById("soldFilteredSummary");
 
       const inWarehouse = state.products.filter((pr) => {
         const st = Math.max(0, Math.round(parseNum(pr.stock)));
         if (st <= 0) return false;
+        if (whPalletVal === "__none__" && pr.palletId) return false;
+        if (whPalletVal !== "all" && whPalletVal !== "__none__" && pr.palletId !== whPalletVal) return false;
         if (!q) return true;
+        const palLabel = getPalletLabelById(pr.palletId).toLowerCase();
         return (
           (pr.name || "").toLowerCase().includes(q) ||
           (pr.code || "").toLowerCase().includes(q) ||
           (pr.brand || "").toLowerCase().includes(q) ||
           (pr.model || "").toLowerCase().includes(q) ||
-          (pr.desc || "").toLowerCase().includes(q)
+          (pr.desc || "").toLowerCase().includes(q) ||
+          palLabel.includes(q)
         );
       });
 
@@ -2889,13 +3103,42 @@
           "</div>";
       }
 
-      if (!inWarehouse.length) {
+      const whTotalFiltered = inWarehouse.length;
+      const whTotalPages = Math.max(1, Math.ceil(whTotalFiltered / whPageSize));
+      if (whCurrentPage > whTotalPages) whCurrentPage = whTotalPages;
+      if (whCurrentPage < 1) whCurrentPage = 1;
+      const whStartIdx = (whCurrentPage - 1) * whPageSize;
+      const whPageItems = inWarehouse.slice(whStartIdx, whStartIdx + whPageSize);
+
+      if (whPagerBox) {
+        if (!whTotalFiltered) {
+          whPagerBox.innerHTML = '<span class="meta" style="margin:0;">0 pozycji na stronie</span>';
+        } else {
+          const wFrom = whStartIdx + 1;
+          const wTo = Math.min(whTotalFiltered, whStartIdx + whPageItems.length);
+          whPagerBox.innerHTML =
+            '<div class="meta" style="margin:0;">' +
+            "<strong>" + wFrom + "–" + wTo + "</strong> / " + whTotalFiltered +
+            " (str. " + whCurrentPage + "/" + whTotalPages + ")" +
+            "</div>" +
+            '<div class="pager-controls">' +
+            '<button class="btn btn-ghost btn-sm" ' +
+            (whCurrentPage <= 1 ? "disabled" : "") +
+            ' onclick="goToWhPage(' + (whCurrentPage - 1) + ')" type="button">←</button>' +
+            '<button class="btn btn-ghost btn-sm" ' +
+            (whCurrentPage >= whTotalPages ? "disabled" : "") +
+            ' onclick="goToWhPage(' + (whCurrentPage + 1) + ')" type="button">→</button>' +
+            "</div>";
+        }
+      }
+
+      if (!whPageItems.length) {
         whBox.innerHTML = '<div class="meta">Brak produktów na stanie w magazynie.</div>';
       } else {
-        whBox.innerHTML = inWarehouse
+        whBox.innerHTML = whPageItems
           .map((pr) => {
             const st = Math.max(0, Math.round(parseNum(pr.stock)));
-            const pal = state.pallets.find((p) => p.id === pr.palletId);
+            const pal = getPalletById(pr.palletId);
             const brandModel = formatBrandModel(pr.brand, pr.model);
             const unitMargin = parseNum(pr.price) - parseNum(pr.cost);
             const stockProfit = st * unitMargin;
@@ -2935,7 +3178,7 @@
               "</div>" +
               '<div class="meta">' +
               (pr.code ? "SKU: <strong>" + escapeHtml(pr.code) + "</strong> | " : "") +
-              (pal ? "Paleta: " + escapeHtml(pal.name) : "") +
+              (pal ? "Dostawa / paleta: <strong>" + escapeHtml(getPalletLabelById(pr.palletId)) + "</strong>" : "") +
               "</div>" +
               '<div class="meta">' +
               "Koszt 1 szt.: <strong>" +
@@ -3003,6 +3246,7 @@
             const chText = pr.channels && pr.channels.length ? pr.channels.join(", ") : "Brak kanału";
             const brandModel = formatBrandModel(pr.brand, pr.model);
             const thumbSrc = getProductThumb(pr);
+            const palLabel = getPalletLabelById(pr.palletId);
             return (
               '<div class="item-card">' +
               '<div class="item-top" style="gap:10px;">' +
@@ -3019,6 +3263,7 @@
               "</div>" +
               '<div class="meta">' +
               (pr.code ? "SKU: <strong>" + escapeHtml(pr.code) + "</strong> | " : "") +
+              (palLabel ? "Dostawa: <strong>" + escapeHtml(palLabel) + "</strong> | " : "") +
               "Cena: <strong>" +
               fmtPLN(pr.price) +
               "</strong> | Koszt 1 szt.: " +
@@ -3048,22 +3293,42 @@
       const soldStatusEl = document.getElementById("soldStatusFilter");
       const soldSizeEl = document.getElementById("soldPageSizeSelect");
       const soldQuery = (soldSearchEl ? soldSearchEl.value : "").toLowerCase().trim();
+      const soldPalletVal = soldPalletEl ? soldPalletEl.value : "all";
       const soldStatus = soldStatusEl ? soldStatusEl.value : "all";
       if (soldSizeEl) soldSizeEl.value = String(soldPageSize);
 
       const filteredSold = state.soldLogs.filter((s) => {
         if (soldStatus === "active" && s.returned) return false;
         if (soldStatus === "returned" && !s.returned) return false;
+        if (soldPalletVal === "__none__" && s.palletId) return false;
+        if (soldPalletVal !== "all" && soldPalletVal !== "__none__" && s.palletId !== soldPalletVal) return false;
         if (!soldQuery) return true;
+        const palLabel = getPalletLabelById(s.palletId).toLowerCase();
         return (
           (s.name || "").toLowerCase().includes(soldQuery) ||
           (s.code || "").toLowerCase().includes(soldQuery) ||
           (s.brand || "").toLowerCase().includes(soldQuery) ||
           (s.model || "").toLowerCase().includes(soldQuery) ||
           (s.soldChannel || "").toLowerCase().includes(soldQuery) ||
-          (s.soldDate || "").toLowerCase().includes(soldQuery)
+          (s.soldDate || "").toLowerCase().includes(soldQuery) ||
+          palLabel.includes(soldQuery)
         );
       });
+
+      if (soldSummaryBox) {
+        const activeFiltered = filteredSold.filter((s) => !s.returned);
+        const sumEntries = filteredSold.length;
+        const sumQty = activeFiltered.reduce((acc, s) => acc + getSaleQty(s), 0);
+        const sumRev = activeFiltered.reduce((acc, s) => acc + getSaleTotalPrice(s), 0);
+        const sumCost = activeFiltered.reduce((acc, s) => acc + getSaleTotalCost(s), 0);
+        const sumProfit = sumRev - sumCost;
+
+        soldSummaryBox.innerHTML =
+          '<div class="calc-box" style="margin-top:0;">' +
+          '<span>Wpisów: <strong>' + sumEntries + '</strong> | Aktywne sztuki: <strong>' + sumQty + ' szt.</strong> | Obrót: <strong>' + fmtPLN(sumRev) + '</strong></span>' +
+          '<span class="' + (sumProfit >= 0 ? "pos" : "neg") + '">Zysk: ' + (sumProfit >= 0 ? "+" : "") + fmtPLN(sumProfit) + "</span>" +
+          "</div>";
+      }
 
       const totalFiltered = filteredSold.length;
       const totalPages = Math.max(1, Math.ceil(totalFiltered / soldPageSize));
@@ -3100,8 +3365,13 @@
       } else {
         soldHistBox.innerHTML = pageItems
           .map((s) => {
-            const profit = parseNum(s.soldPrice) - parseNum(s.cost);
+            const qty = getSaleQty(s);
+            const totalSold = getSaleTotalPrice(s);
+            const totalCost = getSaleTotalCost(s);
+            const profit = totalSold - totalCost;
             const brandModel = formatBrandModel(s.brand, s.model);
+            const palLabel = getPalletLabelById(s.palletId);
+
             return (
               '<div class="item-card">' +
               '<div class="item-top">' +
@@ -3110,15 +3380,18 @@
               escapeHtml(s.name) +
               (brandModel ? ' <span class="badge">' + escapeHtml(brandModel) + "</span>" : "") +
               (s.returned
-                ? ' <span class="badge badge-returned">Zwrócone</span>'
-                : ' <span class="badge">1 szt.</span>') +
+                ? ' <span class="badge badge-returned">Zwrócone (' + qty + " szt.)</span>"
+                : ' <span class="badge badge-stock">' + qty + " szt.</span>") +
               "</div>" +
               '<div class="meta">' +
               (s.code ? "SKU: " + escapeHtml(s.code) + " | " : "") +
+              (palLabel ? "Dostawa: <strong>" + escapeHtml(palLabel) + "</strong> | " : "") +
               "Sprzedano za: <strong>" +
-              fmtPLN(s.soldPrice) +
-              "</strong> | Koszt: " +
-              fmtPLN(s.cost) +
+              fmtPLN(totalSold) +
+              "</strong>" +
+              (qty > 1 ? " (" + fmtPLN(getSaleUnitPrice(s)) + "/szt.)" : "") +
+              " | Koszt: " +
+              fmtPLN(totalCost) +
               ' | Zysk: <span class="' +
               (profit >= 0 ? "pos" : "neg") +
               '">' +
@@ -3163,6 +3436,7 @@
 
       box.innerHTML = state.returns
         .map((r) => {
+          const retQty = getSaleQty(r);
           const brandModel = formatBrandModel(r.brand, r.model);
           return (
             '<div class="item-card">' +
@@ -3170,6 +3444,9 @@
             "<div>" +
             '<div class="item-title">' +
             escapeHtml(r.name) +
+            ' <span class="badge">' +
+            retQty +
+            " szt.</span>" +
             (brandModel ? ' <span class="badge">' + escapeHtml(brandModel) + "</span>" : "") +
             ' <span class="badge badge-returned">Zwrot: ' +
             fmtPLN(r.refundAmount) +
@@ -3183,7 +3460,7 @@
             escapeHtml(r.condition || "-") +
             "</strong></div>" +
             '<div class="meta">' +
-            (r.restocked ? '<span class="pos">+1 szt. wróciła na magazyn</span>' : '<span class="warn">Bez zwrotu na stan magazynowy</span>') +
+            (r.restocked ? '<span class="pos">+' + retQty + " szt. wróciło na magazyn</span>" : '<span class="warn">Bez zwrotu na stan magazynowy</span>') +
             (r.reason ? " | Powód: " + escapeHtml(r.reason) : "") +
             "</div>" +
             "</div>" +
@@ -3207,7 +3484,7 @@
       box.innerHTML = state.expenses
         .map((e) => {
           const isPallet = e.type === "pallet";
-          const pal = isPallet ? state.pallets.find((p) => p.id === e.palletId) : null;
+          const pal = isPallet ? getPalletById(e.palletId) : null;
           return (
             '<div class="item-card">' +
             '<div class="item-top">' +
@@ -3244,15 +3521,16 @@
       const returnsInPeriod = state.returns.filter((r) => inPeriod(r.retDate, currentPeriod));
       const expensesInPeriod = state.expenses.filter((e) => inPeriod(e.date, currentPeriod));
 
-      const rev = activeSalesInPeriod.reduce((sum, s) => sum + parseNum(s.soldPrice), 0);
-      const cogs = activeSalesInPeriod.reduce((sum, s) => sum + parseNum(s.cost), 0);
+      const soldUnitsInPeriod = activeSalesInPeriod.reduce((sum, s) => sum + getSaleQty(s), 0);
+      const rev = activeSalesInPeriod.reduce((sum, s) => sum + getSaleTotalPrice(s), 0);
+      const cogs = activeSalesInPeriod.reduce((sum, s) => sum + getSaleTotalCost(s), 0);
       const refunds = returnsInPeriod.reduce((sum, r) => sum + parseNum(r.refundAmount), 0);
       const periodExp = expensesInPeriod.reduce((sum, e) => sum + parseNum(e.amount), 0);
       const netPeriodProfit = rev - refunds - cogs - periodExp;
 
       document.getElementById("periodKpis").innerHTML =
         '<div class="kpi"><div class="k-label">Sprzedane sztuki (aktywne)</div><div class="k-val">' +
-        activeSalesInPeriod.length +
+        soldUnitsInPeriod +
         " szt.</div></div>" +
         '<div class="kpi"><div class="k-label">Przychód (po zwrotach: -' +
         fmtPLN(refunds) +
@@ -3274,8 +3552,8 @@
       activeSalesInPeriod.forEach((s) => {
         const ch = s.soldChannel || "Targ";
         if (!chMap[ch]) chMap[ch] = { count: 0, sum: 0 };
-        chMap[ch].count += 1;
-        chMap[ch].sum += parseNum(s.soldPrice);
+        chMap[ch].count += getSaleQty(s);
+        chMap[ch].sum += getSaleTotalPrice(s);
       });
 
       document.getElementById("channelBreakdown").innerHTML =
@@ -3298,7 +3576,7 @@
 
       const grossSold = state.soldLogs
         .filter((s) => !s.returned)
-        .reduce((s, item) => s + parseNum(item.soldPrice), 0);
+        .reduce((s, item) => s + getSaleTotalPrice(item), 0);
       const totalRefunds = state.returns.reduce((s, r) => s + parseNum(r.refundAmount), 0);
       const netRevenue = grossSold - totalRefunds;
 
@@ -3831,3 +4109,10 @@
 </body>
 
 </html>
+"""
+
+filename = "restart-system-v2.html"
+with open(filename, "w", encoding="utf-8") as f:
+    f.write(html_code.strip() + "\n")
+
+print("Saved:", filename, "bytes:", len(html_code.strip().encode("utf-8")), "lines:", len(html_code.strip().splitlines()))
