@@ -1,4 +1,4 @@
-html_code = r"""<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pl">
 
 <head>
@@ -4109,10 +4109,3 @@ html_code = r"""<!DOCTYPE html>
 </body>
 
 </html>
-"""
-
-filename = "restart-system-v2.html"
-with open(filename, "w", encoding="utf-8") as f:
-    f.write(html_code.strip() + "\n")
-
-print("Saved:", filename, "bytes:", len(html_code.strip().encode("utf-8")), "lines:", len(html_code.strip().splitlines()))
