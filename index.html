@@ -1734,15 +1734,19 @@
     }
 
     function scheduleCloudPush() {
-      clearTimeout(cloudSyncTimer);
-      cloudSyncTimer = setTimeout(() => {
-        pushToCloud(false);
-      }, 250);
-    }
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = setTimeout(() => {
+    pushToCloud(false);
+  }, 1500);
+}
 
-    document.getElementById("syncNowBtn").addEventListener("click", () => {
-      pullFromCloud(true);
-    });
+
+    document.getElementById("syncNowBtn").addEventListener("click", async () => {
+  clearTimeout(cloudSyncTimer);
+  await pushToCloud(true);
+  await pullFromCloud(false);
+});
+
 
     function checkStorage() {
       try {
