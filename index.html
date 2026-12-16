@@ -1281,6 +1281,7 @@
   </div>
 
   <script src="https://unpkg.com/@zxing/library@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const SUPABASE_URL = "https://csffsjceqyqsxtgmswoc.supabase.co";
     const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzZmZzamNlcXlxc3h0Z21zd29jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzcxMTUsImV4cCI6MjExMTgxMzExNX0.v8Ozz816xIYQb99QqX1MvZ7A0LH2qUWIcoAl8ZJ8xXc";
@@ -1289,7 +1290,7 @@
     const ANALYZE_PRODUCT_FN_URL = SUPABASE_URL + "/functions/v1/analyze-product-";
     const LOOKUP_EAN_OPENAI_FN_URL = SUPABASE_URL + "/functions/v1/lookup-eam-openai-";
 
-    const STORAGE_KEY = "restart_system_v2_data";
+    const STORAGE_KEY = "restart_system_v3_data";
     const IDB_NAME = "restart_system_db";
     const IDB_STORE = "app_state";
     const CHANNELS = ["Shopify", "Allegro", "OLX", "Vinted", "Facebook", "Targ", "Selmo", "TikTok"];
@@ -1597,156 +1598,76 @@
       });
     }
 
-    function supaHeaders() {
-      return {
-        apikey: SUPABASE_KEY,
-        Authorization: "Bearer " + SUPABASE_KEY,
-        "Content-Type": "application/json",
-        Prefer: "return=representation,resolution=merge-duplicates"
-      };
-    }
-
-    function hasAnyBusinessData(d) {
-      return (
-        (d.pallets && d.pallets.length > 0) ||
-        (d.products && d.products.length > 0) ||
-        (d.soldLogs && d.soldLogs.length > 0) ||
-        (d.returns && d.returns.length > 0) ||
-        (d.expenses && d.expenses.length > 0)
-      );
-    }
-
-    function mergePreservePhotos(remoteProducts, localProducts) {
-      const localMap = new Map((localProducts || []).map((p) => [p.id, p]));
-      const merged = (remoteProducts || []).map((rp) => {
-        const lp = localMap.get(rp.id);
-        const rImgs = Array.isArray(rp.images) ? rp.images.filter(Boolean) : (rp.photo ? [rp.photo] : []);
-        const lImgs = lp && Array.isArray(lp.images) ? lp.images.filter(Boolean) : (lp && lp.photo ? [lp.photo] : []);
-        const chosenImgs = rImgs.length >= lImgs.length ? rImgs : lImgs;
-        const chosenPhoto = rp.photo || chosenImgs[0] || (lp && lp.photo) || "";
-        return {
-          ...rp,
-          images: chosenImgs,
-          photo: chosenPhoto
-        };
-      });
-
-      const remoteIds = new Set((remoteProducts || []).map((p) => p.id));
-      (localProducts || []).forEach((lp) => {
-        if (!remoteIds.has(lp.id)) {
-          merged.push(lp);
-        }
-      });
-      return normalizeProductsPhotos(merged);
-    }
-
-    async function pullFromCloud(showFeedback = false) {
-      if (isSyncingCloud) return;
-      isSyncingCloud = true;
-      setBadgeStatus("Pobieranie...", "var(--accent)");
-      try {
-        const url =
-          SUPABASE_URL +
-          "/rest/v1/" +
-          SUPABASE_TABLE +
-          "?id=eq." +
-          encodeURIComponent(CLOUD_ROW_ID) +
-          "&select=payload,updated_at";
-
-        const res = await fetch(url, {
-          method: "GET",
-          headers: supaHeaders()
-        });
-
-        if (!res.ok) {
-          throw new Error("HTTP " + res.status);
-        }
-
-        const rows = await res.json();
-        if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
-          const remote = normalizeState(rows[0].payload);
-          const remoteTime = parseNum(remote.updatedAt) || new Date(rows[0].updated_at || 0).getTime();
-          const localTime = parseNum(state.updatedAt) || 0;
-
-          if (!localTime || remoteTime >= localTime || showFeedback) {
-            state = {
-              pallets: remote.pallets,
-              products: mergePreservePhotos(remote.products, state.products),
-              soldLogs: remote.soldLogs,
-              returns: remote.returns,
-              expenses: remote.expenses,
-              updatedAt: Math.max(remoteTime || Date.now(), localTime)
-            };
-            writeLocalOnly(state);
-            renderAll();
-          } else if (hasAnyBusinessData(state)) {
-            await pushToCloud(false);
-          }
-        } else if (hasAnyBusinessData(state)) {
-          await pushToCloud(false);
-        }
-
-        setBadgeStatus("Chmura OK", "var(--green)");
-        if (showFeedback) showToast("Zsynchronizowano z chmurą Supabase");
-      } catch (err) {
-        console.warn("Błąd pobierania z Supabase:", err);
-        setBadgeStatus("Lokalnie / Offline", "var(--amber)");
-        if (showFeedback) showToast("Brak połączenia z bazą — sprawdź tabelę w Supabase");
-      } finally {
-        isSyncingCloud = false;
+    const v3Keys = ["pallets","products","soldLogs","returns","expenses"];
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{storageKey:"restart-v3-auth"}});
+    let revision = null, baseline = null, busy = false, dirty = false, ready = false;
+    const photoCache = new Map(), reversePhotos = new Map();
+    const clone = x => JSON.parse(JSON.stringify(x));
+    const gate = document.createElement('dialog');
+    gate.style.cssText='background:#1e293b;color:white;border:1px solid #334155;border-radius:12px;padding:24px;max-width:90vw';
+    gate.innerHTML='<form method="dialog"><h2>Restart System V3</h2><p>Dostęp do prywatnej bazy</p><label>E-mail<input id="v3email" type="email" autocomplete="username" required></label><label>Hasło<input id="v3pass" type="password" autocomplete="current-password" required></label><button class="btn" value="login">Zaloguj</button><p id="v3error"></p></form>';
+    document.body.append(gate);
+    gate.addEventListener('cancel',e=>e.preventDefault());
+    async function authenticate(){
+      const {data}=await db.auth.getSession(); if(data.session) return;
+      while(true){
+        gate.showModal(); await new Promise(resolve=>gate.addEventListener('close',resolve,{once:true}));
+        const {error}=await db.auth.signInWithPassword({email:document.getElementById('v3email').value,password:document.getElementById('v3pass').value});
+        document.getElementById('v3pass').value=''; if(!error)return;
+        document.getElementById('v3error').textContent=error.message;
       }
     }
-
-    async function pushToCloud(showFeedback = false) {
-      isSyncingCloud = true;
-      setBadgeStatus("Zapis w chmurze...", "var(--accent)");
-      try {
-        state = normalizeState(state);
-        state.updatedAt = Date.now();
-        writeLocalOnly(state);
-
-        const url = SUPABASE_URL + "/rest/v1/" + SUPABASE_TABLE + "?on_conflict=id";
-        const res = await fetch(url, {
-          method: "POST",
-          headers: supaHeaders(),
-          body: JSON.stringify([
-            {
-              id: CLOUD_ROW_ID,
-              payload: state,
-              updated_at: new Date(state.updatedAt).toISOString()
-            }
-          ])
-        });
-
-        if (!res.ok) {
-          throw new Error("HTTP " + res.status);
-        }
-
-        setBadgeStatus("Chmura OK", "var(--green)");
-        if (showFeedback) showToast("Zapisano w chmurze Supabase");
-      } catch (err) {
-        console.warn("Błąd zapisu do Supabase:", err);
-        setBadgeStatus("Tylko lokalnie", "var(--amber)");
-        if (showFeedback) showToast("Zapisano lokalnie (błąd chmury)");
-      } finally {
-        isSyncingCloud = false;
-      }
+    async function decodePhoto(value){
+      if(typeof value!=='string'||!value.startsWith('storage:'))return value;
+      if(!photoCache.has(value)){
+        const task=(async()=>{const {data,error}=await db.storage.from('restart-photos').download(value.slice(8)); if(error)throw error;
+          const url=await new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=no;reader.readAsDataURL(data);}); reversePhotos.set(url,value);return url;})();
+        photoCache.set(value,task); task.catch(()=>photoCache.delete(value));
+      } return photoCache.get(value);
     }
-
-    function scheduleCloudPush() {
-  clearTimeout(cloudSyncTimer);
-  cloudSyncTimer = setTimeout(() => {
-    pushToCloud(false);
-  }, 1500);
-}
-
-
-    document.getElementById("syncNowBtn").addEventListener("click", async () => {
-  clearTimeout(cloudSyncTimer);
-  await pushToCloud(true);
-  await pullFromCloud(false);
-});
-
+    async function encodePhoto(value){
+      if(typeof value!=='string'||!value.startsWith('data:image/'))return value;
+      if(reversePhotos.has(value))return reversePhotos.get(value);
+      const blob=await (await fetch(value)).blob(); const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'})[blob.type]||'bin';
+      const path='v3/'+crypto.randomUUID()+'.'+ext;
+      const {error}=await db.storage.from('restart-photos').upload(path,blob,{contentType:blob.type,upsert:false});if(error)throw error;
+      const ref='storage:'+path;reversePhotos.set(value,ref);photoCache.set(ref,Promise.resolve(value));return ref;
+    }
+    async function transformProduct(p,fn){return {...p,photo:await fn(p.photo||''),images:await Promise.all((p.images||[]).map(fn))};}
+    async function rpc(name,args={}){const {data,error}=await db.rpc(name,args);if(error)throw error;return data;}
+    function lockUI(lock){document.getElementById('appShell').inert=lock;}
+    async function pullFromCloud(showFeedback=false){
+      if(busy||dirty)return;busy=true;lockUI(true);setBadgeStatus('Pobieranie...','var(--accent)');
+      try{
+        await authenticate(); const result=await rpc('restart_v3_read');
+        const raw=normalizeState(result.state); const decoded=clone(raw);
+        // Limit simultaneous photo downloads.
+        for(let i=0;i<decoded.products.length;i+=6){const batch=decoded.products.slice(i,i+6);const done=await Promise.all(batch.map(p=>transformProduct(p,decodePhoto)));decoded.products.splice(i,done.length,...done);}
+        baseline=clone(decoded);revision=result.revision;state=decoded;ready=true;writeLocalOnly(state);renderAll();setBadgeStatus('Chmura OK','var(--green)');
+        if(showFeedback)showToast('Pobrano aktualne dane');
+      }catch(e){console.error(e);setBadgeStatus('Błąd pobierania','var(--red)');showToast('Nie pobrano danych: '+e.message);}
+      finally{busy=false;lockUI(false);}
+    }
+    async function pushToCloud(showFeedback=false){
+      if(busy||!ready||!dirty)return;busy=true;lockUI(true);setBadgeStatus('Zapis w chmurze...','var(--accent)');
+      try{
+        const snap=clone(normalizeState(state)),changes={};
+        for(const k of v3Keys){const old=new Map(baseline[k].map((p,i)=>[p.id,{p,i}]));const now=new Set();changes[k]=[];
+          for(let i=0;i<snap[k].length;i++){const p=snap[k][i];if(!p.id||now.has(p.id))throw Error('Nieprawidłowy identyfikator');now.add(p.id);const prev=old.get(p.id);
+            if(!prev||prev.i!==i||JSON.stringify(prev.p)!==JSON.stringify(p)){let data=p;
+              if(k==='products'){data=await transformProduct(p,encodePhoto);}
+              changes[k].push({op:'upsert',id:p.id,position:i+1,data});}}
+          for(const id of old.keys())if(!now.has(id))changes[k].push({op:'delete',id});}
+        if(v3Keys.some(k=>changes[k].length))revision=await rpc('restart_v3_write',{expected:revision,changes});
+        baseline=snap;dirty=false;setBadgeStatus('Chmura OK','var(--green)');if(showFeedback)showToast('Zapisano zmiany');
+      }catch(e){console.error(e);setBadgeStatus('Niezapisane zmiany','var(--red)');showToast('Zapis nieudany: '+e.message+'. Pobierz kopię JSON przed zamknięciem.');}
+      finally{busy=false;lockUI(false);}
+    }
+    function scheduleCloudPush(){dirty=true;clearTimeout(cloudSyncTimer);cloudSyncTimer=setTimeout(()=>pushToCloud(false),500);}
+    document.getElementById('syncNowBtn').addEventListener('click',async()=>{clearTimeout(cloudSyncTimer);if(dirty)await pushToCloud(true);else await pullFromCloud(true);});
+    window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+    document.getElementById('appShell').addEventListener('click',e=>{if(!ready && !e.target.closest('#syncNowBtn')){e.preventDefault();e.stopImmediatePropagation();}},true);
+    document.getElementById('appShell').addEventListener('submit',e=>{if(!ready){e.preventDefault();e.stopImmediatePropagation();}},true);
 
     function checkStorage() {
       try {
@@ -3666,6 +3587,7 @@
     });
 
     document.getElementById("clearAllBtn").addEventListener("click", () => {
+      if (!confirm("Na pewno usunąć wszystkie dane biznesowe?")) return;
       state = emptyData();
       saveState();
       renderAll();
@@ -4078,14 +4000,7 @@
 
     async function initApp() {
       checkStorage();
-      state = loadState();
-      const idbData = await readIdbState();
-      if (idbData) {
-        const normIdb = normalizeState(idbData);
-        if (parseNum(normIdb.updatedAt) >= parseNum(state.updatedAt)) {
-          state = normIdb;
-        }
-      }
+      state = emptyData();
       setBadgeStatus("Lokalnie", "var(--muted)");
 
       const palDateEl = document.getElementById("palDate");
